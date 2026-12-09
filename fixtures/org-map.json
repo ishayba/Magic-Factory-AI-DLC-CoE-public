@@ -1,0 +1,62 @@
+{
+  "hr-and-digital/default/261004-hr-portal": {
+    "title": "HR-Portal",
+    "team": "Angular",
+    "unit": "יחידת משאבי אנוש",
+    "approver": "Product Owner"
+  },
+  "core-systems/default/260916-customer-360": {
+    "title": "Customer-360",
+    "team": "React",
+    "unit": "שירות לקוחות",
+    "approver": "Product Owner"
+  },
+  "integration/default/260926-billing-core": {
+    "title": "Billing-Core",
+    "team": ".NET Core",
+    "unit": "כספים",
+    "approver": "ארכיטקט/ית"
+  },
+  "hr-and-digital/default/261007-mobile-wallet": {
+    "title": "Mobile-Wallet",
+    "team": "React",
+    "unit": "דיגיטל",
+    "approver": "Product Owner"
+  },
+  "core-systems/default/260906-core-api": {
+    "title": "Core-API",
+    "team": ".NET Core",
+    "unit": "מערכות ליבה",
+    "approver": "Tech Lead"
+  },
+  "integration/default/260928-data-ingest": {
+    "title": "Data-Ingest",
+    "team": ".NET Core",
+    "unit": "אינטגרציה",
+    "approver": "Tech Lead"
+  },
+  "hr-and-digital/default/260920-smart-chat": {
+    "title": "Smart-Chat",
+    "team": "React",
+    "unit": "דיגיטל",
+    "approver": "Product Owner"
+  },
+  "core-systems/default/261012-claims-engine": {
+    "title": "Claims-Engine",
+    "team": ".NET Core",
+    "unit": "תביעות",
+    "approver": "Product Owner"
+  },
+  "integration/default/260901-search-service": {
+    "title": "Search-Service",
+    "team": "Angular",
+    "unit": "אתרי מידע",
+    "approver": "Product Owner"
+  },
+  "hr-and-digital/default/260924-portal-angular": {
+    "title": "Portal-Angular",
+    "team": "Angular",
+    "unit": "אינטרנט",
+    "approver": "Product Owner"
+  }
+}

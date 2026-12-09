@@ -1,0 +1,21 @@
+bin/
+obj/
+.vs/
+*.user
+src/AidlcSync.Web/App_Data/portal-data.json*
+src/AidlcSync.Web/App_Data/org-map.json
+src/AidlcSync.Web/appsettings.*.local.json
+packages/
+*.swp
+.DS_Store
+Thumbs.db
+src/AidlcSync.Web/logs/
+src/AidlcSync.Web/appsettings.Production.json
+
+# AI-DLC – קבצים מקומיים של כל מפתח (השאר, כולל state ו-audit, נכנס לריפו)
+# אם aidlc config מוסיף מקטע "# AI-DLC" משלו – להשאיר את שלו ולמחוק את זה
+aidlc/active-space
+aidlc/spaces/*/intents/active-intent
+aidlc/.aidlc-clone-id
+aidlc/**/runtime-graph.json
+aidlc/spaces/*/knowledge/.sources.local.json

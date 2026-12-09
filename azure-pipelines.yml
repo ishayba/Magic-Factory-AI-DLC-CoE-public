@@ -1,0 +1,23 @@
+# Unified Portal AI-DLC
+trigger:
+  branches: { include: [ main ] }
+pool:
+  name: Default            # ה-Agent Pool המקומי של Azure DevOps Server
+variables:
+  buildConfiguration: Release
+steps:
+  - script: dotnet --info
+    displayName: .NET SDK on agent
+  - script: dotnet restore AidlcSync.sln
+    displayName: Restore
+  - script: dotnet build AidlcSync.sln -c $(buildConfiguration) --no-restore
+    displayName: Build
+  - script: dotnet test tests/AidlcSync.Tests/AidlcSync.Tests.csproj -c $(buildConfiguration) --no-build --logger trx --results-directory $(Agent.TempDirectory)/tests
+    displayName: Test (golden + storage)
+  - task: PublishTestResults@2
+    condition: always()
+    inputs: { testResultsFormat: VSTest, testResultsFiles: '$(Agent.TempDirectory)/tests/*.trx' }
+  - script: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)/drop
+    displayName: Publish
+  - task: PublishBuildArtifacts@1
+    inputs: { PathtoPublish: '$(Build.ArtifactStagingDirectory)/drop', ArtifactName: drop }

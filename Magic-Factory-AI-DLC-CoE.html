@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<!--
+  Unified Portal AI-DLC
+  פורטל AI-DLC – אב-טיפוס מאוחד 0.5: פס הייצור, ציר הזמן ומדדי הזמן. קורא aidlc-state.md ו-audit/ לקריאה בלבד, בדפדפן.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מפעל הקסם">
+<meta name="theme-color" content="#EEF0F7">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230E1B2C%22/%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M287.2%20109.3%20A150%20150%200%200%201%20403.7%20282.0%22%20stroke%3D%22%233DD6C6%22/%3E%3Cpath%20d%3D%22M367.5%20356.4%20A150%20150%200%200%201%20159.6%20370.9%22%20stroke%3D%22%23F29B4B%22/%3E%3Cpath%20d%3D%22M113.3%20302.4%20A150%20150%200%200%201%20204.7%20115.0%22%20stroke%3D%22%23E9EEF5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2256%22%20fill%3D%22%23E9EEF5%22/%3E%3C/svg%3E">
+<title>מפעל הקסם · AI-DLC CoE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F7F6; --surface:#FFFFFF; --ink:#1E2B33; --muted:#5E6D75; --faint:#9AA7AD; --line:#DDE4E2;
+  --p0:#DCE3EC; --p0i:#56667E; --p1:#E8DFF4; --p1i:#6E4F9E; --p2:#D5ECE4; --p2i:#24775E;
+  --p3:#F4E4CE; --p3i:#94631B; --p4:#D7E6F4; --p4i:#30659A;
+  --wait:#B8700F; --wait-soft:#FBEED7; --rev:#A6473C; --rev-soft:#F8E4E0; --done:#2E7A55; --done-soft:#DDEFE5;
+  --focus:#3D6FB0; --zoom:1;
+  --font:'Heebo','Segoe UI','Arial Hebrew',Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141A1D; --surface:#1C2428; --ink:#E4EAEC; --muted:#9FAEB4; --faint:#6C7A80; --line:#2E3A3F;
+  --p0:#2B3440; --p0i:#A9B8CC; --p1:#352B45; --p1i:#C9B2EC; --p2:#203A32; --p2i:#8CD3B7;
+  --p3:#3E3222; --p3i:#E6BE85; --p4:#22344A; --p4i:#9CC3EA;
+  --wait:#F0B25A; --wait-soft:#3B2E19; --rev:#EE9488; --rev-soft:#3D2522; --done:#7FCBA2; --done-soft:#1E3529; --focus:#8DB4EE; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141A1D; --surface:#1C2428; --ink:#E4EAEC; --muted:#9FAEB4; --faint:#6C7A80; --line:#2E3A3F;
+  --p0:#2B3440; --p0i:#A9B8CC; --p1:#352B45; --p1i:#C9B2EC; --p2:#203A32; --p2i:#8CD3B7;
+  --p3:#3E3222; --p3i:#E6BE85; --p4:#22344A; --p4i:#9CC3EA;
+  --wait:#F0B25A; --wait-soft:#3B2E19; --rev:#EE9488; --rev-soft:#3D2522; --done:#7FCBA2; --done-soft:#1E3529; --focus:#8DB4EE; color-scheme:dark;
+}
+html.a-contrast:root{
+  --bg:#000; --surface:#000; --ink:#fff; --muted:#fff; --faint:#fff; --line:#fff;
+  --p0:#000; --p1:#000; --p2:#000; --p3:#000; --p4:#000; --p0i:#fff; --p1i:#fff; --p2i:#fff; --p3i:#fff; --p4i:#fff;
+  --wait:#FFD400; --wait-soft:#000; --rev:#FF9C90; --rev-soft:#000; --done:#7CFF9E; --done-soft:#000; --focus:#FFD400; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+a{color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px;zoom:var(--zoom)}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;top:-80px;right:12px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;gap:14px;padding:18px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:240px}
+.brand svg{flex:none}
+.brand h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em}
+.brand .sub{font-size:13.5px;color:var(--muted)}
+.tool{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;position:relative}
+.tool:hover{border-color:var(--faint)}
+.tool[aria-expanded="true"]{border-color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.live.on .dot{background:var(--done)}
+.live.off .dot{background:var(--wait)}
+.ver{font:500 11px/1 ui-monospace,'Cascadia Mono',Consolas,monospace;color:var(--faint);letter-spacing:.02em;margin-right:8px;white-space:nowrap;vertical-align:1px}
+.ex-sub{grid-column:1/-1;font-weight:600;font-size:13.5px;margin-top:8px;color:var(--muted)}
+.ex-upd{margin:2px 0 10px}
+.ind{position:absolute;top:-3px;left:-3px;width:11px;height:11px;border-radius:50%;background:var(--wait);border:2px solid var(--bg)}
+.pop-wrap{position:relative}
+.pop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(360px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(20,30,35,.16);padding:14px 16px;text-align:start}
+.pop h3{margin:0 0 4px;font-size:15.5px}
+.pop p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.pop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.x{border:0;background:none;font-size:22px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.src-opt{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.src-opt b{display:block;font-weight:600}
+.src-opt span{font-size:13.5px;color:var(--muted)}
+.src-opt[disabled]{opacity:.5;cursor:not-allowed}
+.a-sec{padding:10px 0;border-top:1px solid var(--line)}
+.a-lbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;border-inline-start:1px solid var(--line);background:var(--surface);padding:7px 4px;cursor:pointer;font-size:14px}
+.seg button:first-child{border-inline-start:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.tgl{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 0;cursor:pointer;text-align:start;font-size:14.5px}
+.tgl .tx{flex:1}.tgl .st{font-size:12.5px;color:var(--muted)}
+.sw{width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:right .15s}
+.tgl[aria-pressed="true"] .sw{background:var(--done)}
+.tgl[aria-pressed="true"] .sw::after{right:17px}
+.linkbtn{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
+.stop-read{background:var(--wait);color:#1b1305;border-color:var(--wait);font-weight:600}
+
+/* ---------- hero: the line ---------- */
+.hero{padding:18px 0 8px}
+.headline{font-size:clamp(22px,2.7vw,32px);font-weight:300;line-height:1.3;margin:6px 0 6px;max-width:46ch}
+.headline strong{font-weight:600}
+.asof{font-size:14px;color:var(--muted);margin-bottom:18px}
+.notice{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+
+.floor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.9fr);gap:0;position:relative;margin:10px 0 6px}
+.floor::before{content:"";position:absolute;inset-inline:6px;top:58px;height:6px;border-radius:3px;background:repeating-linear-gradient(-90deg,var(--line) 0 14px,transparent 14px 22px)}
+.station{position:relative;padding:0 6px;min-width:0}
+.station button.st-head{width:100%;border:0;background:none;cursor:pointer;text-align:center;padding:0 0 10px;border-radius:12px}
+.st-name{font-size:15px;font-weight:600}
+.st-en{font-size:12.5px;color:var(--muted);display:block}
+.st-count{display:grid;place-items:center;width:46px;height:46px;margin:8px auto 0;border-radius:50%;font-weight:800;font-size:18px;position:relative;z-index:1;border:3px solid var(--bg)}
+.station[data-p="0"] .st-count{background:var(--p0);color:var(--p0i)}
+.station[data-p="1"] .st-count{background:var(--p1);color:var(--p1i)}
+.station[data-p="2"] .st-count{background:var(--p2);color:var(--p2i)}
+.station[data-p="3"] .st-count{background:var(--p3);color:var(--p3i)}
+.station[data-p="4"] .st-count{background:var(--p4);color:var(--p4i)}
+.station.out .st-count{background:var(--done-soft);color:var(--done)}
+.station[aria-current="true"] .st-head{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.tokens{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px 2px 4px}
+.token{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 9px;font-size:13.5px;cursor:pointer;text-align:start;display:flex;gap:6px;align-items:center;min-width:0}
+.token .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.token .ic{flex:none;font-size:12px;color:var(--muted)}
+.token.wait{border-color:var(--wait);background:var(--wait-soft)}
+.token.wait .ic{color:var(--wait);font-weight:700}
+.token.rev{border-color:var(--rev);background:var(--rev-soft)}
+.token.rev .ic{color:var(--rev)}
+.token.done .ic{color:var(--done)}
+@media (prefers-reduced-motion: no-preference){
+  html:not(.a-still) .token.wait{animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--wait) 22%,transparent)}}
+}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+
+.stats{display:flex;flex-wrap:wrap;gap:0;margin:26px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1;min-width:170px;padding:14px 16px;border-inline-start:1px solid var(--line)}
+.stat:first-child{border-inline-start:0}
+.stat .v{font-size:24px;font-weight:600}
+.stat .k{font-size:13.5px;color:var(--muted)}
+.stat .v.warn{color:var(--wait)}
+
+/* ---------- lines table ---------- */
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:34px 0 12px}
+.sec-h h2{font-size:20px;margin:0;font-weight:600}
+.sec-h p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters select,.filters input{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px}
+.filters input{width:170px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table.lines{border-collapse:separate;border-spacing:0;width:100%;min-width:1040px}
+.lines th{font-size:13px;font-weight:500;color:var(--muted);text-align:start;padding:12px 10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lines th.ph{text-align:center}
+.lines th.ph i{font-style:normal;display:block;font-size:12px;color:var(--faint)}
+.lines td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.lines tr.row:hover td{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.lines td.name{padding-inline:14px 10px;min-width:190px;position:sticky;right:0;background:var(--surface);z-index:1}
+.pname{font-weight:600;display:block}
+.pmeta{font-size:12.5px;color:var(--muted)}
+.lines td.num{padding-inline:10px;white-space:nowrap;font-size:14px}
+.lines td.num small{display:block;color:var(--muted);font-size:12px}
+.cell{display:flex;align-items:center;justify-content:center;gap:5px;height:42px;margin:0 1px;font-size:13px;white-space:nowrap;padding:0 6px;color:var(--muted)}
+.cell.k-done,.cell.k-active,.cell.k-wait,.cell.k-rev{color:var(--ink)}
+.cell.p0{--c:var(--p0);--ci:var(--p0i)}.cell.p1{--c:var(--p1);--ci:var(--p1i)}.cell.p2{--c:var(--p2);--ci:var(--p2i)}.cell.p3{--c:var(--p3);--ci:var(--p3i)}.cell.p4{--c:var(--p4);--ci:var(--p4i)}
+.cell.k-done{background:var(--c)}
+.cell.k-active{background:linear-gradient(-90deg,var(--c) var(--pct,30%),color-mix(in srgb,var(--c) 35%,var(--surface)) var(--pct,30%))}
+.cell.k-wait{background:var(--wait-soft);box-shadow:inset 0 0 0 1.5px var(--wait)}
+.cell.k-rev{background:var(--rev-soft);box-shadow:inset 0 0 0 1.5px var(--rev)}
+.cell.k-pending{background:repeating-linear-gradient(-90deg,var(--bg) 0 6px,transparent 6px 10px)}
+.cell.k-skip{color:var(--faint);font-size:12px}
+td:first-of-type + td .cell{border-radius:0 10px 10px 0}
+.cell .sym{font-weight:700;color:var(--ci)}
+.cell.k-wait .sym{color:var(--wait)}.cell.k-rev .sym{color:var(--rev)}
+.status{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-inline-start:6px;vertical-align:1px}
+.status.run{background:var(--p4);color:var(--p4i)}.status.wait{background:var(--wait-soft);color:var(--wait)}.status.done{background:var(--done-soft);color:var(--done)}.status.park{background:var(--line);color:var(--muted)}
+.exp{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;cursor:pointer;display:grid;place-items:center;margin-inline:10px}
+.exp svg{transition:transform .15s}
+.exp[aria-expanded="true"] svg{transform:rotate(180deg)}
+tr.detail td{background:var(--bg);padding:0}
+.det{padding:16px 18px 20px}
+.det-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.det-meta b{color:var(--ink);font-weight:500}
+.det-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.det-col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px;min-width:0}
+.det-col h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.det-col h4 span{font-weight:400;color:var(--muted);font-size:12.5px}
+.stg{display:grid;grid-template-columns:18px 1fr;gap:1px 6px;padding:6px 0;border-top:1px solid var(--line);font-size:13px;align-items:start}
+.stg:first-of-type{border-top:0}
+.stg .s{font-weight:700;text-align:center}
+.stg .t{min-width:0}
+.stg .t b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis}
+.stg .t span{color:var(--muted);font-size:12px}
+.stg .d{grid-column:2;color:var(--muted);font-size:12px}
+.stg .d:empty{display:none}
+.stg.k-x .s{color:var(--done)}.stg.k-q .s,.stg.k-q .d{color:var(--wait)}.stg.k-r .s{color:var(--rev)}.stg.k-a .s{color:var(--p4i)}
+.stg.k-skip{opacity:.5}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--muted);margin-inline-start:4px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+
+details.defs{margin:34px 0 0;border-top:1px solid var(--line);padding-top:10px}
+details.defs summary{cursor:pointer;font-weight:600;padding:6px 0}
+.defs table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+.defs th,.defs td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.defs th{color:var(--muted);font-weight:500}
+.src-badge{font-size:11.5px;border-radius:6px;padding:1px 6px;background:var(--line);color:var(--muted);white-space:nowrap}
+.src-badge.full{background:var(--done-soft);color:var(--done)}
+
+footer.site{margin:44px 0 30px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+footer.site span{display:block}
+
+.a-reading{outline:3px solid var(--focus)!important;outline-offset:3px;border-radius:6px}
+.a-gray .wrap{filter:grayscale(1)}
+.a-links a,.a-links button{text-decoration:underline;outline:1.5px dashed currentColor;outline-offset:2px}
+.a-font body,.a-font button,.a-font input,.a-font select{font-family:Arial,sans-serif;letter-spacing:.02em;word-spacing:.1em}
+.a-lines body{line-height:1.95}
+.a-still *,.a-still *::before,.a-still *::after{transition:none!important;animation:none!important}
+html.a-contrast *{transition:none!important;animation:none!important}
+html.a-contrast .cell,html.a-contrast .token,html.a-contrast .det-col{box-shadow:inset 0 0 0 1px #fff}
+
+@media (max-width: 900px){
+  .wrap{padding:0 14px}
+  .floor{grid-template-columns:1fr;gap:6px}
+  .floor::before{inset-inline:auto;right:28px;top:20px;bottom:20px;width:4px;height:auto;background:repeating-linear-gradient(180deg,var(--line) 0 12px,transparent 12px 20px)}
+  .station{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:10px}
+  .station .st-en{display:none}
+  .station .tokens{padding:2px 0}
+  .station button.st-head{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px;text-align:start;padding:4px}
+  .st-count{margin:0;width:40px;height:40px;font-size:16px}
+  .tokens{flex-direction:row;flex-wrap:wrap}
+  .det-grid{grid-template-columns:1fr}
+  .det{position:sticky;right:0;width:calc(100vw - 30px)}
+  .stat{min-width:50%}
+  .stat:nth-child(odd){border-inline-start:0}
+  .brand .sub{display:none}
+  .tool .lbl{display:none}
+}
+
+/* ================= תצוגות: פס הייצור / ציר זמן / איפה הזמן הולך ================= */
+.views{display:flex;gap:4px;padding:5px;border:1px solid var(--line);background:var(--surface);border-radius:20px;width:max-content;max-width:100%;overflow-x:auto;margin:16px 0 0}
+.views button{border:0;background:none;border-radius:15px;padding:9px 18px 8px;cursor:pointer;white-space:nowrap;color:var(--ink);display:flex;gap:10px;align-items:center;text-align:start}
+.views button svg{flex:none;opacity:.75}
+.views .vt{display:block;font-size:15.5px;font-weight:600;line-height:1.2}
+.views .vq{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+.views button:hover:not([aria-selected="true"]){background:color-mix(in srgb,var(--line) 55%,transparent)}
+.views button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.views button[aria-selected="true"] .vq{color:var(--bg);opacity:.75}
+.views button[aria-selected="true"] svg{opacity:1}
+.shared-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0}
+.f-lbl{font-size:13.5px;color:var(--muted)}
+.chip .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--line);font-size:12px;font-weight:600}
+.chip[data-f="waiting"] .n{background:var(--wait-soft);color:var(--wait)}
+.chip[aria-pressed="true"] .n{background:color-mix(in srgb,var(--bg) 22%,transparent);color:inherit}
+
+.hero-top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:stretch;margin:8px 0 4px}
+.hero-sum{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.big-nums{display:flex;gap:26px;flex-wrap:wrap;margin:0 0 6px}
+.big-nums div{display:flex;flex-direction:column}
+.big-nums b{font-size:clamp(34px,4.4vw,48px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.big-nums span{font-size:14px;color:var(--muted);margin-top:4px}
+.big-nums .w b{color:var(--wait)}
+.big-nums .d b{color:var(--done)}
+.attn{flex:1 1 380px;max-width:620px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;background:var(--wait-soft);border:1px solid color-mix(in srgb,var(--wait) 40%,transparent);border-radius:20px;padding:16px 18px}
+.attn .a-ic{grid-row:1 / span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wait);color:#fff;font-weight:800;font-size:18px}
+.attn .a-k{font-size:13px;color:var(--wait);font-weight:600}
+.attn .a-name{font-size:21px;font-weight:700;line-height:1.25}
+.attn .a-det{font-size:14.5px;color:var(--ink)}
+.attn .a-row{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.attn .a-go{border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.attn .a-more{font-size:13px;color:var(--muted)}
+.attn .a-more button{border:1px solid color-mix(in srgb,var(--wait) 40%,transparent);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;margin-inline-start:4px}
+.attn.calm{background:var(--done-soft);border-color:color-mix(in srgb,var(--done) 35%,transparent)}
+.attn.calm .a-ic{background:var(--done)}
+.attn.calm .a-k{color:var(--done)}
+.data-note{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;color:var(--muted);margin:10px 0 16px}
+.data-note .badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--line);color:var(--ink)}
+@media (max-width:760px){
+  .views .vq{display:none}
+  .views{width:100%}
+  .views button{flex:1;justify-content:center;gap:6px;padding:9px 6px}
+  .views .vt{font-size:14.5px}
+  .views button svg{width:16px;height:16px}
+  .big-nums{gap:18px}
+  .f-lbl{width:100%}
+}
+.pane-h{margin:26px 0 12px}
+.pane-h h2{font-size:20px;margin:0;font-weight:600}
+.pane-h p{margin:2px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+
+.gantt{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow-x:auto}
+.g-grid{min-width:860px}
+.g-row{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:stretch;border-bottom:1px solid var(--line)}
+.g-row:last-child{border-bottom:0}
+.g-name{padding:8px 14px;position:sticky;right:0;background:var(--surface);z-index:2;border:0;text-align:start;cursor:pointer;display:flex;flex-direction:column;justify-content:center;font:inherit;color:inherit}
+.g-name b{font-weight:600}
+.g-name span{font-size:12.5px;color:var(--muted)}
+.g-track{position:relative;height:52px;direction:ltr}
+.g-axis .g-track{height:34px}
+.g-axis .g-name{cursor:default;font-size:13px;color:var(--muted)}
+.g-tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.g-lbl{position:absolute;bottom:6px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.g-today{position:absolute;top:0;bottom:0;border-left:2px solid var(--wait);opacity:.7}
+.g-seg{position:absolute;top:17px;height:18px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ci) 35%,transparent)}
+.g-seg.p0{--c:var(--p0);--ci:var(--p0i)}.g-seg.p1{--c:var(--p1);--ci:var(--p1i)}.g-seg.p2{--c:var(--p2);--ci:var(--p2i)}.g-seg.p3{--c:var(--p3);--ci:var(--p3i)}.g-seg.p4{--c:var(--p4);--ci:var(--p4i)}
+.g-wait{position:absolute;top:13px;height:26px;border-radius:6px;background:repeating-linear-gradient(45deg,var(--wait-soft) 0 5px,color-mix(in srgb,var(--wait) 35%,transparent) 5px 10px);box-shadow:inset 0 0 0 1.5px var(--wait)}
+.g-end{position:absolute;top:19px;font-size:12px;font-weight:700;color:var(--done)}
+.g-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.g-legend i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:0}
+
+.where-head{font-size:clamp(20px,2.4vw,28px);font-weight:300;line-height:1.35;margin:22px 0 4px;max-width:52ch}
+.where-head strong{font-weight:600}
+.wtbl{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow-x:auto}
+.wtbl table{border-collapse:collapse;width:100%;min-width:780px;font-size:14px}
+.wtbl th{font-size:13px;font-weight:500;color:var(--muted);text-align:start;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wtbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.wtbl tr:last-child td{border-bottom:0}
+.wtbl tr.sel td{background:color-mix(in srgb,var(--wait-soft) 70%,transparent)}
+.wtbl .rowbtn{border:0;background:none;padding:0;font:inherit;font-weight:600;cursor:pointer;color:inherit;text-align:start}
+.split{display:flex;height:12px;border-radius:999px;overflow:hidden;min-width:180px;background:var(--line)}
+.split i{display:block;height:100%}
+.split .ag{background:var(--p4i)}.split .wt{background:var(--wait)}.split .ot{background:transparent}
+.w-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.w-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.wphase{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 16px}
+.wp-row{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:12px;align-items:center;font-size:14px}
+.wp-bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.wp-bar i{display:block;height:100%;border-radius:999px;background:var(--wait)}
+.wp-v{color:var(--muted);font-size:13px}
+.wp-v b{color:var(--ink);font-weight:600}
+.log-empty{color:var(--muted);font-size:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px}
+.res-ok{color:var(--done);font-weight:600}.res-no{color:var(--rev);font-weight:600}.res-wait{color:var(--wait);font-weight:600}
+@media (max-width:760px){
+  .g-row{grid-template-columns:130px minmax(0,1fr)}
+  .wp-row{grid-template-columns:80px minmax(0,1fr);}
+  .wp-row .wp-v{grid-column:1 / -1}
+}
+
+/* ================= תמונת הנהלה ================= */
+.ex-head{font-size:clamp(22px,2.8vw,32px);font-weight:300;line-height:1.3;margin:22px 0 6px;max-width:44ch}
+.ex-head strong{font-weight:700}
+.ex-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0 8px}
+.ex-tile{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px}
+.ex-tile .v{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.ex-tile .k{font-size:13.5px;color:var(--muted);margin-top:4px}
+.ex-tile .s{font-size:12.5px;color:var(--faint);margin-top:6px}
+.ex-tile.good .v{color:var(--done)} .ex-tile.bad .v{color:var(--wait)}
+.ex-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ex-card{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px}
+.ex-card h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.ex-card h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ex-item{padding:10px 0;border-top:1px solid var(--line)}
+.ex-item:first-of-type{border-top:0}
+.ex-item b{display:block;font-weight:600}
+.ex-item p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.ex-item .act{margin-top:6px;font-size:13.5px;color:var(--ink)}
+.ex-item .act::before{content:"מה לעשות: ";font-weight:600}
+.ex-item button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;margin-inline-start:6px}
+.ex-assume{margin:18px 0 0;border:1px dashed var(--line);border-radius:16px;padding:10px 16px}
+.ex-assume summary{cursor:pointer;font-weight:600;padding:4px 0}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:10px 0 4px}
+.ex-grid label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+.ex-grid input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px;font-size:15px;color:var(--ink);width:100%}
+.est{font-size:11.5px;border-radius:6px;padding:0 6px;background:var(--line);color:var(--muted);margin-inline-start:6px;font-weight:500;vertical-align:2px}
+@media (max-width:760px){ .ex-cols{grid-template-columns:1fr} }
+
+/* ================= ארכיטקטורה חיה ================= */
+.ar-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0 10px}
+.ar-state{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:6px 14px;border-radius:999px;background:var(--done-soft);color:var(--done)}
+.ar-state.warn{background:var(--wait-soft);color:var(--wait)} .ar-state.error{background:var(--rev-soft);color:var(--rev)}
+.ar-state i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.ar-sim{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+.ar-sim button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer}
+.ar-sim button[aria-pressed="true"]{background:var(--rev-soft);border-color:var(--rev);color:var(--rev)}
+.arch{display:grid;gap:0}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0}
+.layer+.layer{border-top:1px dashed var(--line)}
+.l-name{font-weight:600;font-size:15px}
+.l-name span{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+.l-nodes{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.node{flex:1 1 150px;min-width:140px;max-width:260px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px;position:relative;transition:box-shadow .25s, transform .25s}
+.node .n-t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
+.node .n-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.node .n-m{font-size:12.5px;margin-top:6px;color:var(--ink);min-height:1.3em}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--faint)}
+.node.ok .dot{background:var(--done)} .node.warn .dot{background:var(--wait)} .node.error .dot{background:var(--rev)} .node.idle .dot{background:var(--line);box-shadow:inset 0 0 0 1.5px var(--faint)}
+.node.error{border-color:var(--rev);background:var(--rev-soft)}
+.node.warn{border-color:color-mix(in srgb,var(--wait) 55%,transparent)}
+.node.stale{opacity:.55}
+.node.active{box-shadow:0 0 0 3px color-mix(in srgb,var(--p4i) 45%,transparent);transform:translateY(-2px)}
+.node.off{display:none}
+.arrow{align-self:center;color:var(--faint);font-size:18px;padding:0 2px}
+.down{text-align:center;color:var(--faint);font-size:18px;line-height:1;padding:2px 0 0;padding-inline-start:164px}
+.ar-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:12px 0 0}
+.ar-legend span{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:760px){ .layer{grid-template-columns:1fr} .down{padding-inline-start:0} .arrow{display:none} .node{max-width:none} }
+@media (prefers-reduced-motion: reduce){ .node{transition:none} }
+
+/* ================= ניהול ================= */
+.adm-card{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px;margin:14px 0}
+.adm-card h3{margin:0 0 4px;font-size:16px}
+.adm-card p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.adm-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.adm-save{border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:8px 18px;font-weight:600;cursor:pointer}
+.adm-save[disabled]{opacity:.4;cursor:not-allowed}
+.adm-msg{font-size:13.5px;color:var(--muted)}
+.ex-grid input[disabled]{opacity:.7;cursor:not-allowed}
+
+/* ================= סמל "מפעל הקסם": כהה/בהיר לפי ערכת התצוגה ================= */
+:root{--ic-bg:#0E1B2C;--ic-a:#3DD6C6;--ic-b:#F29B4B;--ic-c:#E9EEF5;--ic-line:.35}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ic-bg:#F4F1EA;--ic-a:#0F9488;--ic-b:#D9772B;--ic-c:#0E1B2C;--ic-line:.25} }
+:root[data-theme="dark"]{--ic-bg:#F4F1EA;--ic-a:#0F9488;--ic-b:#D9772B;--ic-c:#0E1B2C;--ic-line:.25}
+html.a-contrast:root{--ic-bg:#000;--ic-a:#FFD400;--ic-b:#fff;--ic-c:#fff;--ic-line:.6}
+.brand-ic{flex:none;border-radius:11px}
+html[data-skin="glass"] .brand-ic{filter:drop-shadow(0 4px 10px rgba(60,70,120,.18))}
+.brand-en{font-weight:600;color:var(--muted);font-size:.78em;margin-inline-start:4px}
+.auth-chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.auth-chip button,.auth-chip a{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--ink);text-decoration:none}
+.auth-chip .login{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+
+/* ================= מגמה, עלויות, התראות, היסטוריה ================= */
+.tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tr-card{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px}
+.tr-card h3{margin:0;font-size:15px}
+.tr-card .tr-v{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.tr-card svg{width:100%;height:auto;display:block}
+.tr-axis{font-size:11px;fill:var(--muted)}
+.tr-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.badge-demo{font-size:11.5px;border-radius:6px;padding:1px 8px;background:var(--wait-soft);color:var(--wait);font-weight:600;margin-inline-start:8px;vertical-align:2px}
+.adm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px}
+.adm-form label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+.adm-form input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-size:15px;color:var(--ink)}
+.adm-help{font-size:13.5px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0}
+.adm-help ol,.adm-help ul{margin:4px 0;padding-inline-start:20px}
+.adm-help summary{cursor:pointer;font-weight:600}
+.adm-sec{align-self:center;font-size:13.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.adm-help li{margin:3px 0}
+.lomda-link{text-decoration:none}
+@media (max-width:760px){ .tr-grid{grid-template-columns:1fr} }
+
+/* ================= כרטיסים לנייד (בשני העיצובים) ================= */
+.cards{display:none}
+.tabbar{display:none}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 8px}
+.pcard.is-wait{box-shadow:inset 0 0 0 1.5px var(--wait)}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-t{font-weight:700;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .status{margin:0}
+.pc-meta{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.capsule,.cap-lbl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.cap{height:10px;border-radius:999px;background:var(--line)}
+.cap.p0{--c:var(--p0);--ci:var(--p0i)}.cap.p1{--c:var(--p1);--ci:var(--p1i)}.cap.p2{--c:var(--p2);--ci:var(--p2i)}.cap.p3{--c:var(--p3);--ci:var(--p3i)}.cap.p4{--c:var(--p4);--ci:var(--p4i)}
+.cap.k-done{background:color-mix(in srgb,var(--ci) 62%,transparent)}
+.cap.k-active{background:linear-gradient(-90deg,var(--ci) var(--pct,30%),var(--c) var(--pct,30%))}
+.cap.k-wait{background:var(--wait)}
+.cap.k-rev{background:var(--rev)}
+.cap.k-skip{background:repeating-linear-gradient(-45deg,var(--line) 0 3px,transparent 3px 6px)}
+.cap-lbl{margin-top:5px;font-size:11.5px;color:var(--faint);text-align:center}
+.cap-lbl .on{color:var(--ink);font-weight:600}
+.pc-now{font-size:14.5px;margin:12px 0 8px;line-height:1.45}
+.pc-now .w{color:var(--wait);font-weight:600}
+.pc-now .r{color:var(--rev);font-weight:600}
+.pc-exp{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0 6px;font-size:14.5px;font-weight:500;color:var(--p4i);cursor:pointer}
+.pc-det{display:grid;gap:8px;margin:4px 0 8px}
+.pc-ph{background:var(--bg);border-radius:14px;padding:8px 10px 2px}
+.pc-ph h4{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}
+.pc-ph h4 span{font-weight:400;color:var(--muted);font-size:12.5px}
+@media (max-width:760px){
+  .tbl-wrap{display:none}
+  .cards{display:grid;gap:12px}
+  .filters{width:100%}
+  .filters input{flex:1;min-width:0}
+}
+
+/* ================= סט עיצוב "זכוכית": פסטל ושקיפות, בהשראת iOS ================= */
+html[data-skin="glass"]:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew","Segoe UI Variable Text","Segoe UI",'Heebo',system-ui,sans-serif;
+  --bg:#EEF0F7; --solid:#F7F8FC; --ink:#1B2233; --muted:#576178; --faint:#848DA2;
+  --surface:rgba(255,255,255,.55); --surface-2:rgba(255,255,255,.78); --line:rgba(28,36,60,.09); --edge:rgba(255,255,255,.78);
+  --p0:rgba(206,216,234,.9); --p1:rgba(226,212,250,.92); --p2:rgba(196,238,222,.92); --p3:rgba(255,224,194,.92); --p4:rgba(204,225,252,.92);
+  --p0i:#4F5F7C; --p1i:#6A49A8; --p2i:#1D7658; --p3i:#955A0E; --p4i:#2A5FA3;
+  --wait:#B06608; --wait-soft:rgba(255,226,178,.88); --rev:#AE3E33; --rev-soft:rgba(255,214,207,.88); --done:#1F7B4C; --done-soft:rgba(203,240,219,.9);
+  --blur:saturate(180%) blur(22px);
+  --shadow:0 10px 34px rgba(70,80,140,.13), inset 0 1px 0 rgba(255,255,255,.85);
+  --mesh:radial-gradient(42% 36% at 88% 4%,#D3E2FF 0%,transparent 70%),radial-gradient(36% 32% at 8% 10%,#FCD9EA 0%,transparent 70%),radial-gradient(46% 40% at 84% 80%,#CFF3E2 0%,transparent 72%),radial-gradient(42% 40% at 10% 88%,#E6D8FD 0%,transparent 70%),radial-gradient(30% 28% at 48% 46%,#FFEFD8 0%,transparent 75%);
+  --tab-on:#FFFFFF; --tab-on-ink:#1B2233;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ html[data-skin="glass"]:root:not([data-theme="light"]){
+  --bg:#0D1120; --solid:#1C2135; --ink:#EEF1F8; --muted:#A6AFC5; --faint:#727B93;
+  --surface:rgba(34,40,66,.5); --surface-2:rgba(42,48,78,.74); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+  --p0:rgba(110,124,152,.42); --p1:rgba(146,108,220,.40); --p2:rgba(64,176,136,.36); --p3:rgba(220,152,70,.36); --p4:rgba(84,144,228,.38);
+  --p0i:#C6D0E4; --p1i:#DAC9FF; --p2i:#9DE8C8; --p3i:#FFD59E; --p4i:#B7D5FF;
+  --wait:#FFC46B; --wait-soft:rgba(255,180,80,.22); --rev:#FFA094; --rev-soft:rgba(255,120,100,.2); --done:#8FE2B5; --done-soft:rgba(80,200,140,.2);
+  --shadow:0 12px 36px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+  --mesh:radial-gradient(42% 36% at 88% 4%,#26306E 0%,transparent 70%),radial-gradient(36% 32% at 8% 10%,#4A1D46 0%,transparent 70%),radial-gradient(46% 40% at 84% 80%,#0F4338 0%,transparent 72%),radial-gradient(42% 40% at 10% 88%,#2E1E60 0%,transparent 70%),radial-gradient(30% 28% at 48% 46%,#3A2A12 0%,transparent 75%);
+  --tab-on:rgba(255,255,255,.2); --tab-on-ink:#FFFFFF; color-scheme:dark;
+}}
+html[data-skin="glass"][data-theme="dark"]:root{
+  --bg:#0D1120; --solid:#1C2135; --ink:#EEF1F8; --muted:#A6AFC5; --faint:#727B93;
+  --surface:rgba(34,40,66,.5); --surface-2:rgba(42,48,78,.74); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+  --p0:rgba(110,124,152,.42); --p1:rgba(146,108,220,.40); --p2:rgba(64,176,136,.36); --p3:rgba(220,152,70,.36); --p4:rgba(84,144,228,.38);
+  --p0i:#C6D0E4; --p1i:#DAC9FF; --p2i:#9DE8C8; --p3i:#FFD59E; --p4i:#B7D5FF;
+  --wait:#FFC46B; --wait-soft:rgba(255,180,80,.22); --rev:#FFA094; --rev-soft:rgba(255,120,100,.2); --done:#8FE2B5; --done-soft:rgba(80,200,140,.2);
+  --shadow:0 12px 36px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+  --mesh:radial-gradient(42% 36% at 88% 4%,#26306E 0%,transparent 70%),radial-gradient(36% 32% at 8% 10%,#4A1D46 0%,transparent 70%),radial-gradient(46% 40% at 84% 80%,#0F4338 0%,transparent 72%),radial-gradient(42% 40% at 10% 88%,#2E1E60 0%,transparent 70%),radial-gradient(30% 28% at 48% 46%,#3A2A12 0%,transparent 75%);
+  --tab-on:rgba(255,255,255,.2); --tab-on-ink:#FFFFFF; color-scheme:dark;
+}
+html[data-skin="glass"] body{background:var(--bg)}
+html[data-skin="glass"] body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mesh),var(--bg);pointer-events:none}
+html[data-skin="glass"] :is(.tr-card,.node,.adm-card,.ex-tile,.ex-card,.views,.gantt,.wtbl,.wphase,.bar,.pop,.stats,.tbl-wrap,.det-col,.pcard,.tabbar,.notice,.token,.tool,.chip,.filters select,.filters input,.st-count){
+  background-color:var(--surface);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:var(--shadow)}
+html[data-skin="glass"] .bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:30;margin:10px -14px 0;padding:10px 16px;border-radius:22px}
+html[data-skin="glass"] .brand h1{font-weight:700;letter-spacing:-.02em}
+html[data-skin="glass"] .headline{font-weight:650;font-size:clamp(26px,3.3vw,38px);letter-spacing:-.025em;line-height:1.16}
+html[data-skin="glass"] .headline strong{font-weight:650}
+html[data-skin="glass"] .notice{border-style:solid;box-shadow:none}
+html[data-skin="glass"] .floor::before{height:3px;top:59px;background:linear-gradient(-90deg,transparent,var(--edge) 12%,var(--edge) 88%,transparent)}
+html[data-skin="glass"] .st-count{border-width:1px;width:50px;height:50px}
+html[data-skin="glass"] .station[data-p="0"] .st-count{background:var(--p0)}html[data-skin="glass"] .station[data-p="1"] .st-count{background:var(--p1)}html[data-skin="glass"] .station[data-p="2"] .st-count{background:var(--p2)}html[data-skin="glass"] .station[data-p="3"] .st-count{background:var(--p3)}html[data-skin="glass"] .station[data-p="4"] .st-count{background:var(--p4)}html[data-skin="glass"] .station.out .st-count{background:var(--done-soft)}
+html[data-skin="glass"] .station[aria-current="true"] .st-head{background:var(--surface);box-shadow:var(--shadow)}
+html[data-skin="glass"] .token{border-radius:14px;box-shadow:0 4px 14px rgba(70,80,140,.08)}
+html[data-skin="glass"] .token.wait{background:var(--wait-soft);border-color:var(--wait)}
+html[data-skin="glass"] .token.rev{background:var(--rev-soft);border-color:var(--rev)}
+html[data-skin="glass"] .stats{border-radius:22px;overflow:hidden;margin-top:28px}
+html[data-skin="glass"] .stat{border-inline-start-color:var(--line)}
+html[data-skin="glass"] .tbl-wrap{border-radius:24px}
+html[data-skin="glass"] .lines th,html[data-skin="glass"] .lines td{border-bottom-color:var(--line)}
+html[data-skin="glass"] .lines td.name{background:var(--surface-2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+html[data-skin="glass"] .lines tr.row:hover td{background:transparent}
+html[data-skin="glass"] .cell{height:38px;margin:0 2px;border-radius:12px}
+html[data-skin="glass"] td:first-of-type + td .cell{border-radius:12px}
+html[data-skin="glass"] .cell.k-pending{background:var(--line)}
+html[data-skin="glass"] tr.detail td{background:transparent}
+html[data-skin="glass"] .det-col{border-radius:18px}
+html[data-skin="glass"] .pop{border-radius:22px;background-color:var(--surface-2)}
+html[data-skin="glass"] .src-opt{background:var(--surface);border-color:var(--edge);border-radius:14px}
+html[data-skin="glass"] .seg{border-color:var(--edge);border-radius:11px;background:var(--line);padding:2px;gap:2px}
+html[data-skin="glass"] .seg button{border:0;border-radius:9px;background:transparent}
+html[data-skin="glass"] .seg button[aria-pressed="true"]{background:var(--tab-on);color:var(--tab-on-ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+html[data-skin="glass"] .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html[data-skin="glass"] .exp{border-color:var(--edge);background:var(--surface);border-radius:999px}
+html[data-skin="glass"] .pcard{border-radius:24px;padding:16px 16px 8px}
+html[data-skin="glass"] .pcard.is-wait{box-shadow:var(--shadow),inset 0 0 0 1.5px var(--wait)}
+html[data-skin="glass"] .pc-ph{background:var(--line)}
+html[data-skin="glass"] .cap{height:12px}
+html[data-skin="glass"] details.defs,html[data-skin="glass"] footer.site{border-top-color:var(--line)}
+html[data-skin="glass"] #skinBtn[aria-pressed="true"]{background:var(--tab-on);color:var(--tab-on-ink)}
+.tabbar button{border:0;background:none;border-radius:999px;padding:9px 13px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.tabbar button[aria-pressed="true"]{background:var(--tab-on,#fff);color:var(--tab-on-ink,#1B2233);box-shadow:0 2px 10px rgba(0,0,0,.14)}
+@media (max-width:760px){
+  html[data-skin="glass"] .tabbar{display:flex;gap:2px;position:fixed;z-index:35;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:5px;border-radius:999px;background-color:var(--surface-2);max-width:calc(100vw - 20px);overflow-x:auto}
+  html[data-skin="glass"] .filters .chip{display:none}
+  html[data-skin="glass"] main{padding-bottom:84px}
+  html[data-skin="glass"] .bar{margin:6px -6px 0;padding:8px 12px;border-radius:20px}
+  html[data-skin="glass"] .floor{gap:10px}
+  html[data-skin="glass"] .floor::before{display:none}
+  html[data-skin="glass"] .station{background:var(--surface);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--edge);border-radius:20px;padding:8px 10px;box-shadow:var(--shadow)}
+  html[data-skin="glass"] .station[aria-current="true"] .st-head{box-shadow:none;background:transparent}
+  html[data-skin="glass"] .stats{border-radius:20px}
+}
+/* הפחתת שקיפות – מהמערכת או מתפריט הנגישות */
+html[data-skin="glass"] .g-name{background:var(--surface-2)}
+html[data-skin="glass"] .views button[aria-selected="true"]{background:var(--tab-on);color:var(--tab-on-ink);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+html[data-skin="glass"] .views button[aria-selected="true"] .vq{color:var(--muted);opacity:1}
+html[data-skin="glass"] .attn{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+@media (prefers-reduced-transparency: reduce){
+  html[data-skin="glass"]:root{--surface:var(--solid);--surface-2:var(--solid)}
+  html[data-skin="glass"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+html.a-solid[data-skin="glass"]:root{--surface:var(--solid);--surface-2:var(--solid)}
+html.a-solid[data-skin="glass"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.a-solid[data-skin="glass"] body::before{background:var(--bg)}
+
+@media print{
+  .bar .tools,.filters,.exp,.skip,.pop,footer.site .noprint{display:none!important}
+  body{background:#fff;color:#000}
+  .wrap{max-width:none;zoom:1}
+  tr.detail{display:table-row!important}
+  .tbl-wrap{overflow:visible;border:0}
+  table.lines{min-width:0;font-size:11px}
+  .cell,.token,.st-count{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A3 landscape;margin:12mm}
+  .cards,.tabbar{display:none!important}
+  .tbl-wrap{display:block!important}
+  body::before{display:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lines" id="skipLink">דלג לקווי הייצור</a>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<div class="wrap">
+
+<header class="bar">
+  <div class="brand">
+    <svg class="brand-ic" width="44" height="44" viewBox="0 0 512 512" role="img" aria-label="סמל AI-DLC CoE">
+      <defs>
+        <marker id="icA" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="1.6" markerHeight="1.6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" style="fill:var(--ic-a)"/></marker>
+        <marker id="icB" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="1.6" markerHeight="1.6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" style="fill:var(--ic-b)"/></marker>
+        <marker id="icC" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="1.6" markerHeight="1.6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" style="fill:var(--ic-c)"/></marker>
+      </defs>
+      <rect width="512" height="512" rx="112" style="fill:var(--ic-bg)"/>
+      <g fill="none" stroke-width="34" stroke-linecap="round">
+        <path d="M287.2 109.3 A150 150 0 0 1 403.7 282.0" style="stroke:var(--ic-a)" marker-end="url(#icA)"/>
+        <path d="M367.5 356.4 A150 150 0 0 1 159.6 370.9" style="stroke:var(--ic-b)" marker-end="url(#icB)"/>
+        <path d="M113.3 302.4 A150 150 0 0 1 204.7 115.0" style="stroke:var(--ic-c)" marker-end="url(#icC)"/>
+      </g>
+      <g stroke-width="8" stroke-linecap="round" style="stroke:var(--ic-c);stroke-opacity:var(--ic-line)">
+        <line x1="256" y1="256" x2="256" y2="161"/><line x1="256" y1="256" x2="338.3" y2="303.5"/><line x1="256" y1="256" x2="173.7" y2="303.5"/>
+      </g>
+      <circle cx="256" cy="161" r="11" style="fill:var(--ic-c)"/><circle cx="338.3" cy="303.5" r="11" style="fill:var(--ic-c)"/><circle cx="173.7" cy="303.5" r="11" style="fill:var(--ic-c)"/>
+      <circle cx="256" cy="256" r="48" style="fill:var(--ic-c)"/>
+      <path d="M256 224 C259 245 267 253 288 256 C267 259 259 267 256 288 C253 267 245 259 224 256 C245 253 253 245 256 224 Z" style="fill:var(--ic-bg)"/>
+    </svg>
+    <div><h1 id="appTitle">מפעל הקסם <span class="brand-en" dir="ltr">AI-DLC CoE</span></h1><div class="sub"><span id="appSub"></span><span class="ver" id="appVer"></span></div></div>
+  </div>
+  <div class="tools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <a class="tool lomda-link" id="lomdaLink" hidden target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5 8 2l6 2.5L8 7 2 4.5zM4.5 6v3.5C5.5 10.6 6.7 11 8 11s2.5-.4 3.5-1.5V6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl">לומדה</span></a>
+    <span class="auth-chip" id="authChip" hidden></span>
+    <span class="live" id="liveBadge"><span class="dot"></span><span id="liveText">נתוני דוגמה</span></span>
+    <div class="pop-wrap">
+      <button class="tool" id="srcBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="srcPop">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span class="lbl">מקור הנתונים</span></button>
+      <div class="pop" id="srcPop" role="dialog" aria-label="מקור הנתונים" hidden>
+        <div class="pop-head"><h3>מאיפה לקרוא</h3><button class="x" data-close aria-label="סגירה">×</button></div>
+        <p>הפורטל רק קורא קבצים, בדפדפן שלך. שום דבר לא נכתב ולא נשלח.</p>
+        <button class="src-opt" id="srcLive"><b>חיבור חי לתיקייה</b><span>בוחרים תיקייה שמכילה ריפו אחד או כמה. הפורטל קורא אותה מחדש כל דקה (Chrome ו-Edge).</span></button>
+        <button class="src-opt" id="srcFolder"><b>טעינת תיקייה פעם אחת</b><span>תמונת מצב של הקבצים כפי שהם עכשיו. עובד בכל דפדפן.</span></button>
+        <button class="src-opt" id="srcMap"><b>טעינת מיפוי ארגוני</b><span>קובץ JSON שמשייך כל עבודה לצוות, יחידה ומאשר. AI-DLC לא שומר את הפרטים האלה.</span></button>
+        <button class="src-opt" id="srcServer"><b>שרת הסנכרון</b><span>הנתונים המרכזיים מכל הריפו ב-Azure DevOps, מתעדכנים בכל push.</span></button>
+        <button class="src-opt" id="srcSample"><b>חזרה לנתוני הדוגמה</b><span>עשרה פרויקטים מדומים, בפורמט של aidlc-state.md ו-audit.</span></button>
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+        <input type="file" id="mapInput" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="pop-wrap">
+      <button class="tool" id="expBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="expPop">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="lbl">ייצוא</span></button>
+      <div class="pop" id="expPop" role="dialog" aria-label="ייצוא" hidden>
+        <div class="pop-head"><h3>ייצוא של מה שמוצג</h3><button class="x" data-close aria-label="סגירה">×</button></div>
+        <p>לפי הסינון הנוכחי.</p>
+        <button class="src-opt" id="expPrint"><b>PDF או הדפסה</b><span>כל הקווים פתוחים עד רמת 33 השלבים, A3 לרוחב.</span></button>
+        <button class="src-opt" id="expMd"><b>Markdown</b><span>טבלת קווי הייצור, לשליחה או לתיעוד.</span></button>
+        <button class="src-opt" id="expCsv"><b>CSV לאקסל</b><span>שורה לכל פרויקט, עם משך כל פאזה.</span></button>
+      </div>
+    </div>
+    <button class="tool" id="skinBtn" aria-pressed="false" aria-label="עיצוב זכוכית: פסטל ושקיפות"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="8" r="4.6" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="8" r="4.6" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.2"/></svg><span class="lbl">זכוכית</span></button>
+    <button class="tool stop-read" id="stopReadTop" hidden>■ <span class="lbl">עצירת הקראה</span></button>
+    <div class="pop-wrap">
+      <button class="tool" id="a11yBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11yPop" aria-label="תפריט נגישות">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.6" r="1.6" fill="currentColor"/><path d="M6.5 9.3l5.5 1.2 5.5-1.2M12 10.5v3.6m0 0l-2.6 5m2.6-5l2.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="lbl">נגישות</span><span class="ind" id="a11yDot" hidden></span></button>
+      <div class="pop" id="a11yPop" role="dialog" aria-label="הגדרות נגישות" hidden>
+        <div class="pop-head"><h3>נגישות</h3><button class="x" data-close aria-label="סגירת תפריט הנגישות">×</button></div>
+        <div class="a-sec"><div class="a-lbl" id="lt">ערכת צבעים</div><div class="seg" role="group" aria-labelledby="lt"><button data-theme-set="auto">◐ אוטומטי</button><button data-theme-set="light">☀ יום</button><button data-theme-set="dark">☾ לילה</button></div></div>
+        <div class="a-sec"><div class="a-lbl" id="lz">גודל טקסט</div><div class="seg" role="group" aria-labelledby="lz"><button id="zIn" aria-label="הגדלת טקסט">א+</button><button id="zReset" aria-label="החזרה ל-100%">100%</button><button id="zOut" aria-label="הקטנת טקסט">א−</button></div></div>
+        <div class="a-sec"><div class="a-lbl" id="lr">הקראת העמוד</div><div class="seg" role="group" aria-labelledby="lr"><button id="rPlay" aria-pressed="false">▶ הקראה</button><button id="rPause" disabled>השהיה</button><button id="rStop" disabled>■ עצירה</button></div><div class="a-lbl" id="rNote" style="margin:6px 0 0"></div></div>
+        <div class="a-sec" id="toggles"></div>
+        <div class="a-sec"><button class="linkbtn" id="aReset">איפוס הגדרות נגישות</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="views" role="tablist" aria-label="תצוגות הפורטל">
+    <button role="tab" id="tab-line" data-view="line" aria-controls="pane-line" aria-selected="true"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="2.2" fill="currentColor"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/><circle cx="16" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 10h1.6M12.2 10h1.6" stroke="currentColor" stroke-width="1.5"/></svg><span><span class="vt">פס הייצור</span><span class="vq">איפה כל פרויקט עכשיו</span></span></button>
+    <button role="tab" id="tab-time" data-view="time" aria-controls="pane-time" aria-selected="false" tabindex="-1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="10" height="3.2" rx="1.6" fill="currentColor"/><rect x="6" y="8.4" width="12" height="3.2" rx="1.6" fill="currentColor" opacity=".7"/><rect x="4" y="12.8" width="8" height="3.2" rx="1.6" fill="currentColor" opacity=".45"/></svg><span><span class="vt">ציר זמן</span><span class="vq">כמה זמן כל פרויקט על הפס</span></span></button>
+    <button role="tab" id="tab-where" data-view="where" aria-controls="pane-where" aria-selected="false" tabindex="-1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 10V2.5A7.5 7.5 0 0 1 17.1 12.4z" fill="currentColor"/></svg><span><span class="vt">איפה הזמן הולך</span><span class="vq">סוכן מול המתנה לאישור</span></span></button>
+    <button role="tab" id="tab-exec" data-view="exec" aria-controls="pane-exec" aria-selected="false" tabindex="-1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9m5 7V5m5 11v-5m4 5V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="vt">תמונת הנהלה</span><span class="vq">T2M, בעיות, תועלות ועלויות</span></span></button>
+    <button role="tab" id="tab-arch" data-view="arch" aria-controls="pane-arch" aria-selected="false" tabindex="-1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2.5" width="16" height="4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="8.5" width="7" height="4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="8.5" width="7" height="4" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="14.5" width="16" height="3.5" rx="1.5" fill="currentColor"/></svg><span><span class="vt">ארכיטקטורה</span><span class="vq">איך המידע זורם, ומה תקין עכשיו</span></span></button>
+    <button role="tab" id="tab-admin" data-view="admin" aria-controls="pane-admin" aria-selected="false" tabindex="-1" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><span class="vt">ניהול</span><span class="vq">הנחות, סנכרון ויומן</span></span></button>
+  </div>
+  <div class="shared-filters" id="sharedFilters"></div>
+  <div class="pane" id="pane-line" role="tabpanel" aria-labelledby="tab-line">
+  <section class="hero" aria-labelledby="headline">
+    <div class="hero-top">
+      <div class="hero-sum">
+        <div class="big-nums" id="bigNums"></div>
+        <p class="headline sr-only" id="headline"></p>
+      </div>
+      <div class="attn" id="attn" role="region" aria-label="מה דורש תשומת לב"></div>
+    </div>
+    <div class="data-note"><span class="badge" id="notice"></span><span class="asof" id="asof" style="margin:0"></span></div>
+    <div class="floor" id="floor" role="list" aria-label="תחנות פס הייצור"></div>
+    <div class="legend" aria-hidden="true">
+      <span><b style="color:var(--wait)">‖</b> מחכה לאישור אנושי</span><span><b style="color:var(--rev)">↺</b> בתיקון אחרי דחייה</span><span><b style="color:var(--p4i)">●</b> בעבודה</span><span><b style="color:var(--done)">✓</b> יצא מהפס</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="linesH" id="lines">
+    <div class="sec-h">
+      <div><h2 id="linesH">קווי הייצור</h2><p>פרויקט בכל שורה, וזמן השהייה שלו בכל פאזה. לחיצה על החץ פותחת את 33 השלבים.</p></div>
+      <div class="filters" role="group" aria-label="סינון">
+        <button class="chip" data-f="all" aria-pressed="true">הכול<span class="n" data-count="all"></span></button>
+        <button class="chip" data-f="running" aria-pressed="false">על הפס<span class="n" data-count="running"></span></button>
+        <button class="chip" data-f="waiting" aria-pressed="false">מחכים לאישור<span class="n" data-count="waiting"></span></button>
+        <button class="chip" data-f="done" aria-pressed="false">יצאו ב-30 יום<span class="n" data-count="done"></span></button>
+        <label class="sr-only" for="teamSel">צוות</label><select id="teamSel"></select>
+        <label class="sr-only" for="q">חיפוש פרויקט</label><input id="q" type="search" placeholder="חיפוש פרויקט">
+      </div>
+    </div>
+    <div class="tbl-wrap"><table class="lines" id="linesTbl"><caption class="sr-only">קווי הייצור: מצב ומשך לכל פרויקט בכל פאזה</caption><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="cards" id="cards" role="list" aria-label="קווי הייצור"></div>
+  </section>
+  </div>
+
+  <div class="pane" id="pane-time" role="tabpanel" aria-labelledby="tab-time" hidden>
+    <div class="pane-h"><h2 id="timeH">ציר זמן</h2><p>כל פרויקט מתחילתו ועד היום או עד שיצא מהפס, בצבעי הפאזות. פס מקווקו כתום הוא המתנה לאישור שעדיין פתוחה. לחיצה על שם פותחת את 33 השלבים בפס הייצור.</p></div>
+    <div class="gantt" id="gantt"></div>
+    <div class="g-legend" id="gLegend" aria-hidden="true"></div>
+  </div>
+
+  <div class="pane" id="pane-where" role="tabpanel" aria-labelledby="tab-where" hidden>
+    <p class="where-head" id="whereHead"></p>
+    <div class="asof" id="whereNote"></div>
+    <div class="stats" id="whereStats"></div>
+    <div class="pane-h"><h2 id="wProjH">חלוקת הזמן לפי פרויקט</h2><p>כמה מזמן המחזור הסוכן עבד, וכמה המערכת חיכתה לאדם. מסודר לפי אחוז ההמתנה. לחיצה על פרויקט מציגה את יומן האירועים שלו.</p></div>
+    <div class="wtbl" id="wTbl"></div>
+    <div class="w-legend" aria-hidden="true"><span><i style="background:var(--p4i)"></i>עבודת סוכן</span><span><i style="background:var(--wait)"></i>המתנה לאישור אנושי</span><span><i style="background:var(--line)"></i>זמן בין שלבים</span></div>
+    <div class="pane-h"><h2 id="wPhaseH">איפה מחכים הכי הרבה</h2><p>המתנה ממוצעת לכל שער אישור, לפי הפאזה שבה השער נמצא.</p></div>
+    <div class="wphase" id="wPhase"></div>
+    <div class="pane-h"><h2 id="wLogH">יומן האירועים</h2><p id="wLogSub">מתוך תיקיית audit של הפרויקט.</p></div>
+    <div id="wLog"></div>
+  </div>
+
+  <div class="pane" id="pane-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+    <div class="ar-bar">
+      <span class="ar-state" id="arState" role="status" aria-live="polite"><i></i><span id="arStateTx">בודק…</span></span>
+      <span class="asof" id="arAsof" style="margin:0"></span>
+      <div class="ar-sim" id="arSim">
+        <button id="simPush">הדמיית push</button>
+        <button data-fail="api" aria-pressed="false">תקלה ב-API</button>
+        <button data-fail="azdo" aria-pressed="false">תקלה ב-Azure DevOps</button>
+        <button data-fail="storage" aria-pressed="false">תקלה באחסון</button>
+      </div>
+    </div>
+    <div class="arch" id="arch"></div>
+    <div class="ar-legend" aria-hidden="true"><span><i class="dot" style="background:var(--done)"></i>תקין</span><span><i class="dot" style="background:var(--wait)"></i>אזהרה</span><span><i class="dot" style="background:var(--rev)"></i>תקלה</span><span><i class="dot" style="background:var(--line);box-shadow:inset 0 0 0 1.5px var(--faint)"></i>עוד לא פעל</span><span>מסגרת כחולה: השלב שמעבד עכשיו</span></div>
+  </div>
+
+  <div class="pane" id="pane-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <section class="adm-card" aria-labelledby="admAH">
+      <h3 id="admAH">הנחות לחישוב התועלת והעלות</h3>
+      <p id="admAMode"></p>
+      <div class="ex-grid" id="exInputs"></div>
+      <div class="adm-row"><button class="adm-save" id="admSave" disabled>שמירה</button><button class="linkbtn" id="exReset">החזרת ברירות המחדל</button><span class="adm-msg" id="admMsg" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="adm-card" id="admSync" aria-labelledby="admSH">
+      <h3 id="admSH">סנכרון</h3>
+      <p>סנכרון מלא קורא מחדש את כל הריפו בפרויקטים המוגדרים.</p>
+      <div class="adm-row"><button class="adm-save" id="admResync">סנכרון מלא עכשיו</button><span class="adm-msg" id="admSyncMsg" role="status" aria-live="polite"></span></div>
+      <div class="wtbl" id="admLog" style="margin-top:12px"></div>
+    </section>
+    <section class="adm-card" aria-labelledby="admLH">
+      <h3 id="admLH">קישורים</h3>
+      <p>הקישור ללומדת AI-DLC מופיע בראש הפורטל. דוח ההסמכה ישמש בהמשך לחיבור בין הסמכות לאימוץ.</p>
+      <details class="adm-help"><summary>איפה הלומדה יושבת</summary>
+        <ul>
+          <li>הלומדה היא קובץ עצמאי אחד: <bdi dir="ltr">wwwroot/lomda/index.html</bdi> בתיקיית האתר. כדי לעדכן גרסה מחליפים את הקובץ, בלי לבנות מחדש ובלי לאתחל את האתר.</li>
+          <li>כשהשדה ריק, הפורטל מקשר ל-<bdi dir="ltr">lomda/</bdi> באותו אתר. ממלאים כתובת רק אם הלומדה מותקנת במקום אחר.</li>
+          <li>ההתקדמות של כל לומד נשמרת בשרת, באותו אחסון של הפורטל (JSON או MongoDB), כך שאפשר להמשיך מכל מכשיר אחרי התחברות.</li>
+          <li>דוח ההסמכה (CSV) זמין למנהלי CoE בלבד, בכתובת <bdi dir="ltr">lomda/api/report</bdi>. כשהשדה ריק, זו כתובת ברירת המחדל.</li>
+          <li>כתובת מותרת: <bdi dir="ltr">https://…</bdi> או נתיב באותו אתר שמתחיל ב-<bdi dir="ltr">/</bdi>.</li>
+        </ul>
+      </details>
+      <div class="adm-form">
+        <label>כתובת הלומדה<input id="lkLomda" type="url" dir="ltr" placeholder="https://aidlc.corp.local/lomda/"></label>
+        <label>כתובת דוח ההסמכה (CSV)<input id="lkReport" type="url" dir="ltr" placeholder="https://aidlc.corp.local/lomda/api/report"></label>
+      </div>
+      <div class="adm-row"><button class="adm-save" id="lkSave">שמירת הקישורים</button><a class="adm-sec" id="lkReportGo" hidden target="_blank" rel="noopener">הורדת דוח ההסמכה</a><span class="adm-msg" id="lkMsg" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="adm-card" aria-labelledby="admCH">
+      <h3 id="admCH">עלויות בפועל</h3>
+      <p>במקום ההערכה לפי שעות סוכן, אפשר לייבא את העלות בפועל לפי חודש, יחידה וכלי. תמונת ההנהלה תשתמש בה כשהיא קיימת.</p>
+      <div class="adm-help">
+        <b>מאיפה מייצאים</b>
+        <ol>
+          <li><b>Claude Code / Claude API ישירות מול Anthropic:</b> ב-Claude Console, דוח העלויות (Cost), או אוטומטית דרך Usage and Cost API ו-Claude Code Analytics API של ה-Admin API.</li>
+          <li><b>Claude דרך Amazon Bedrock:</b> AWS Cost Explorer או Cost and Usage Report, מסוננים לשירות Bedrock ולתגיות של הצוותים.</li>
+          <li><b>Kiro:</b> דוח המנויים והשימוש בחשבון הארגוני של Kiro, או ב-AWS Billing אם המנוי דרך AWS (לאמת מול מנהל החשבון).</li>
+        </ol>
+        <b>מבנה הקובץ:</b> CSV עם הכותרות <code>month</code> (‏YYYY-MM), <code>unit</code>, <code>tool</code>, ו-<code>amount_ils</code> או <code>amount_usd</code>. אפשר גם כותרות בעברית: חודש, יחידה, כלי, עלות.
+      </div>
+      <div class="adm-form">
+        <label>קובץ CSV<input id="costFile" type="file" accept=".csv,text/csv"></label>
+        <label>שער דולר (לשורות ב-USD)<input id="costRate" type="number" min="0" step="0.01" value="3.7"></label>
+      </div>
+      <div class="adm-row"><button class="adm-save" id="costSave" disabled>ייבוא</button><button class="linkbtn" id="costClear">מחיקת הנתונים שיובאו</button><span class="adm-msg" id="costMsg" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="adm-card" aria-labelledby="admNH">
+      <h3 id="admNH">התראות על שערים שמחכים</h3>
+      <p id="ntMode"></p>
+      <div class="wtbl" id="ntList"></div>
+      <div class="adm-row"><button class="adm-save" id="ntTest">שליחת הודעת בדיקה</button><span class="adm-msg" id="ntMsg" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="adm-card" aria-labelledby="admHH">
+      <h3 id="admHH">היסטוריית שינויים</h3>
+      <p>כל שינוי בהנחות, בקישורים ובעלויות: מי, מתי, ומה השתנה.</p>
+      <div class="wtbl" id="histList"></div>
+    </section>
+  </div>
+
+  <div class="pane" id="pane-exec" role="tabpanel" aria-labelledby="tab-exec" hidden>
+    <p class="ex-head" id="exHead"></p>
+    <div class="asof" id="exNote"></div>
+    <div class="ex-tiles" id="exTiles"></div>
+    <div class="asof ex-upd" id="exUpd" role="status" aria-live="polite"></div>
+    <div class="ex-cols">
+      <section class="ex-card" aria-labelledby="exProbH"><h3 id="exProbH"><i style="background:var(--wait)"></i>מה מעכב</h3><div id="exProb"></div></section>
+      <section class="ex-card" aria-labelledby="exBenH"><h3 id="exBenH"><i style="background:var(--done)"></i>מה כבר עובד</h3><div id="exBen"></div></section>
+    </div>
+    <div class="pane-h"><h2 id="exTrendH">מגמה לאורך זמן<span class="badge-demo" id="trDemo" hidden>נתוני הדגמה</span></h2><p>האם זה משתפר: זמן מרעיון לייצור, וחלק ההמתנה לאישור מזמן המחזור.</p></div>
+    <div class="tr-grid" id="exTrend"></div>
+    <p class="tr-note" id="exTrendNote"></p>
+    <div class="pane-h"><h2 id="exUnitH">לפי יחידה</h2><p>מה כל יחידה מוציאה מהפס, כמה מהר, וכמה זה עולה. הצפי לפרויקטים פעילים מחושב לפי קצב ההתקדמות עד עכשיו.</p></div>
+    <div class="wtbl" id="exUnits"></div>
+    <p class="asof" id="exAssumeSum" style="margin-top:16px"></p>
+  </div>
+
+  <details class="defs">
+    <summary>איך מחושב כל מספר, ומאיזה קובץ</summary>
+    <table>
+      <thead><tr><th>מה מוצג</th><th>איך מחושב</th><th>מקור</th></tr></thead>
+      <tbody>
+        <tr><td>על הפס</td><td>עבודות ש-<code>Status</code> שלהן Running</td><td>aidlc-state.md</td></tr>
+        <tr><td>תחנה של כל פרויקט</td><td><code>Lifecycle Phase</code> ו-<code>Phase Progress</code></td><td>aidlc-state.md</td></tr>
+        <tr><td>מחכה לאישור אנושי ‖</td><td>שלב שהתיבה שלו <code>[?]</code></td><td>aidlc-state.md</td></tr>
+        <tr><td>בתיקון ↺</td><td>שלב שהתיבה שלו <code>[R]</code></td><td>aidlc-state.md</td></tr>
+        <tr><td>התקדמות בפאזה</td><td>שלבים ב-<code>[x]</code> מתוך השלבים <code>EXECUTE</code> של הפאזה</td><td>aidlc-state.md</td></tr>
+        <tr><td>משך כל פאזה</td><td>מ-<code>PHASE_STARTED</code> עד <code>PHASE_VERIFIED</code>, או מהשלב הראשון שהתחיל עד האחרון שהסתיים. פאזה פעילה – עד עכשיו</td><td>audit</td></tr>
+        <tr><td>זמן המתנה לשער</td><td>עכשיו פחות <code>STAGE_AWAITING_APPROVAL</code> האחרון של השלב הממתין</td><td>audit</td></tr>
+        <tr><td>דחיות</td><td>מספר <code>GATE_REJECTED</code> לשלב</td><td>audit</td></tr>
+        <tr><td>יצאו מהפס ב-30 יום</td><td><code>WORKFLOW_COMPLETED</code>, או Status שהושלם, ב-30 הימים האחרונים</td><td>audit / aidlc-state.md</td></tr>
+        <tr><td>צוות, יחידה, מאשר</td><td>מקובץ המיפוי הארגוני. לא נשמר ב-AI-DLC</td><td>org-map.json</td></tr>
+      <tr><td>עבודת סוכן</td><td>מ-<code>STAGE_STARTED</code> או <code>STAGE_REVISING</code> עד <code>STAGE_AWAITING_APPROVAL</code> או <code>STAGE_COMPLETED</code>, לכל שלב</td><td>audit</td></tr>
+        <tr><td>המתנה לאישור אנושי</td><td>מ-<code>STAGE_AWAITING_APPROVAL</code> עד <code>GATE_APPROVED</code> או <code>GATE_REJECTED</code>. שער פתוח – עד עכשיו</td><td>audit</td></tr>
+        <tr><td>זמן מחזור ו-% המתנה</td><td>מתחילת העבודה עד היציאה מהפס, או עד עכשיו. % המתנה = המתנה לאישור חלקי זמן המחזור</td><td>audit</td></tr>
+        <tr><td>סבבי תיקון</td><td>מספר <code>GATE_REJECTED</code>: כל דחייה מחזירה את השלב לסוכן</td><td>audit</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13.5px;color:var(--muted)">שערים אוטומטיים (חיישנים ובדיקות) לא נכללים במדדי הזמן: שמות האירועים שלהם ב-audit עדיין לא אומתו מול קובץ אמיתי. </p>
+    <p style="font-size:13.5px;color:var(--muted)">בלי תיקיית audit הפורטל מציג רק מצב ומיקום, ומסמן את הפרויקט "מצב בלבד". שמות חלק מהשדות ב-Project Information לא אומתו מול קובץ אמיתי, ולכן הקורא מחפש כמה שמות אפשריים.</p>
+  </details>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="סינון מהיר">
+  <button data-f="all" aria-pressed="true">הכול</button><button data-f="running" aria-pressed="false">על הפס</button><button data-f="waiting" aria-pressed="false">מחכים</button><button data-f="done" aria-pressed="false">יצאו</button>
+</nav>
+<footer class="site" id="footer"></footer>
+</div>
+
+<script>
+/* ================= הגדרות ================= */
+const CONFIG = {
+  unit:'יחידת CoE AI-DLC · מחלקת הפיתוח',
+  name:'פורטל "מפעל הקסם" AI-DLC CoE',
+  footer:'מרכז המצוינות למאיצי פיתוח AI-DLC CoE',
+  version:'1.3', saved:'9.12.2026',
+  notice:'לשימוש פנימי בלבד · אין להוציא מהארגון',   // סימון סיווג לנתונים שמוצגים ומיוצאים
+  exportTitle:'פורטל "מפעל הקסם" AI-DLC CoE · Unified Portal AI-DLC',
+  offline:true,   // בשרת: הפורטל והנתונים האחרונים נשמרים במכשיר ונפתחים גם כשהשרת לא זמין (קריאה בלבד). false = כבוי, והעותק נמחק
+  syncApi:'',   // כתובת שרת הסנכרון, למשל '/aidlc-sync/api/'. ריק = נתוני דוגמה בהפעלה
+  refreshMs:60000, recentDays:30,
+  sampleNow:'2026-10-16T12:00:00Z',
+  skipDirs:['node_modules','.git','bin','obj','dist','build','.venv','.aidlc','worktrees','.next','target'],
+  key:'aidlc-line'
+};
+
+const PHASES = [
+  {key:'INITIALIZATION',name:'Initialization',he:'אתחול'},
+  {key:'IDEATION',name:'Ideation',he:'רעיון'},
+  {key:'INCEPTION',name:'Inception',he:'הגדרה'},
+  {key:'CONSTRUCTION',name:'Construction',he:'בנייה'},
+  {key:'OPERATION',name:'Operation',he:'תפעול'}
+];
+/* [מספר, slug, שם, שם בעברית, פאזה, תמיד בתוכנית] – לפי Phases and Stages, aidlc-workflows 2.10 */
+const STAGES = [
+ ['0.1','workspace-scaffold','Workspace Scaffold','הקמת סביבת עבודה',0,1],['0.2','workspace-detection','Workspace Detection','זיהוי הסביבה',0,1],['0.3','state-init','State Initialization','אתחול מצב',0,1],
+ ['1.1','intent-capture','Intent Capture & Framing','לכידת הכוונה',1,1],['1.2','market-research','Market Research','מחקר שוק',1,0],['1.3','feasibility','Feasibility & Constraints','היתכנות ואילוצים',1,0],['1.4','scope-definition','Scope Definition','הגדרת היקף',1,1],['1.5','team-formation','Team Formation','הרכבת צוות',1,0],['1.6','rough-mockups','Rough Mockups','סקיצות ראשונות',1,0],['1.7','approval-handoff','Approval & Handoff','אישור והעברה',1,1],
+ ['2.1','reverse-engineering','Reverse Engineering','הנדסה לאחור',2,0],['2.2','practices-discovery','Practices Discovery','גילוי פרקטיקות',2,0],['2.3','requirements-analysis','Requirements Analysis','ניתוח דרישות',2,1],['2.4','user-stories','User Stories','סיפורי משתמש',2,0],['2.5','refined-mockups','Refined Mockups','מוקאפים מפורטים',2,0],['2.6','domain-design','Domain Design','עיצוב התחום',2,0],['2.7','units-generation','Units Generation','פירוק ליחידות',2,1],['2.8','contract-design','Contract Design','עיצוב ממשקים',2,0],['2.9','delivery-planning','Delivery Planning','תכנון אספקה',2,1],
+ ['3.1','functional-design','Functional Design','עיצוב פונקציונלי',3,0],['3.2','nfr-requirements','NFR Requirements','דרישות לא פונקציונליות',3,0],['3.3','nfr-design','NFR Design','עיצוב NFR',3,0],['3.4','infrastructure-design','Infrastructure Design','עיצוב תשתית',3,0],['3.5','code-generation','Code Generation','יצירת קוד',3,1],['3.6','build-and-test','Build and Test','בנייה ובדיקות',3,1],['3.7','ci-pipeline','CI Pipeline','צינור CI',3,0],
+ ['4.1','deployment-pipeline','Deployment Pipeline','צינור פריסה',4,0],['4.2','environment-provisioning','Environment Provisioning','הקמת סביבות',4,0],['4.3','deployment-execution','Deployment Execution','ביצוע פריסה',4,0],['4.4','observability-setup','Observability Setup','הקמת ניטור',4,0],['4.5','incident-response','Incident Response','תגובה לתקלות',4,0],['4.6','performance-validation','Performance Validation','אימות ביצועים',4,0],['4.7','feedback-optimization','Feedback & Optimization','משוב ושיפור',4,0]
+].map(([num,slug,name,he,p,always])=>({num,slug,name,he,p,always:!!always}));
+const STAGE_BY = Object.fromEntries(STAGES.map(s=>[s.slug,s]));
+
+/* ================= קורא aidlc-state.md ================= */
+const RX = {
+  section:/^##\s+(.+?)\s*$/, phase:/^###\s+(\w+)\s+PHASE\s*$/i,
+  field:/^\s*-\s+\*\*(.+?)\*\*\s*:\s*(.*)$/,
+  stage:/^\s*-\s+\[( |-|\?|R|x|X|S)\]\s+([a-z0-9-]+)\s*(?:[—–-]+\s*(EXECUTE|SKIP))?/,
+  source:/^(.*?)\s*\(((?:from|set by)\s.+)\)\s*$/
+};
+function parseState(md){
+  const out={sections:{},stages:[]}; let sec='', ph='';
+  for(const raw of md.split(/\r?\n/)){
+    const line=raw.replace(/\s+$/,''); let m;
+    if((m=RX.section.exec(line))){ sec=m[1]; out.sections[sec]=out.sections[sec]||{}; continue; }
+    if((m=RX.phase.exec(line))){ ph=m[1].toUpperCase(); continue; }
+    if(sec==='Stage Progress' && (m=RX.stage.exec(line))){ out.stages.push({phase:ph,box:m[1]==='X'?'x':m[1],slug:m[2],plan:(m[3]||'EXECUTE').toUpperCase()}); continue; }
+    if(sec && (m=RX.field.exec(line))){ const s=RX.source.exec(m[2]); out.sections[sec][m[1].trim()] = s?{value:s[1].trim(),source:s[2].trim()}:{value:m[2].trim()}; }
+  }
+  return out;
+}
+function pick(obj, ...patterns){ if(!obj) return null; for(const p of patterns){ for(const k of Object.keys(obj)){ if(p.test(k)) return obj[k]; } } return null; }
+/* ================= קורא audit/ ================= */
+function parseAudit(md){
+  const evs=[]; let cur=null;
+  const flush=()=>{ if(cur && cur.Timestamp && cur.Event) evs.push(cur); cur=null; };
+  for(const raw of md.split(/\r?\n/)){
+    if(/^##\s/.test(raw)){ flush(); cur={}; continue; }
+    if(/^---\s*$/.test(raw)){ flush(); continue; }
+    const m=/^\*\*(.+?)\*\*\s*:\s*(.*)$/.exec(raw.trim());
+    if(m){ if(!cur) cur={}; cur[m[1].trim()]=m[2].trim(); }
+  }
+  flush();
+  return evs.map(e=>({...e, t:Date.parse(e.Timestamp)})).filter(e=>!isNaN(e.t));
+}
+
+/* ================= בניית מודל לעבודה אחת ================= */
+function titleFromLabel(label){ return label.replace(/^\d{6}-/,'').split('-').map(w=>w.length<=3&&/^(api|ui|ux|crm|hr|ci|db)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join('-'); }
+function buildIntent({id, repo, label, stateMd, auditMds, now, org}){
+  const st=parseState(stateMd);
+  const S=st.sections, cs=S['Current Status']||{}, pi=S['Project Information']||{}, sc=S['Scope Configuration']||{}, rt=S['Runtime State']||{}, pp=S['Phase Progress']||{};
+  const events=(auditMds||[]).flatMap(parseAudit).sort((a,b)=>a.t-b.t);
+  const hasAudit=events.length>0;
+  const val=f=>f?f.value:null;
+  const stageRows = st.stages.map(r=>({...r, def:STAGE_BY[r.slug]||{num:'?',slug:r.slug,name:r.slug,he:'',p:PHASES.findIndex(p=>p.key===r.phase),always:false}}));
+  // זמני שלבים מה-audit
+  const T={};
+  for(const e of events){
+    const s=e.Stage; if(!s) continue; const o=T[s]=T[s]||{rej:0,waits:[],openAt:null};
+    if(e.Event==='STAGE_STARTED' && !o.start) o.start=e.t;
+    if(e.Event==='STAGE_AWAITING_APPROVAL'){ o.openAt=e.t; }
+    if(e.Event==='GATE_APPROVED'||e.Event==='GATE_REJECTED'){ if(o.openAt){ o.waits.push(e.t-o.openAt); o.openAt=null; } if(e.Event==='GATE_REJECTED') o.rej++; }
+    if(e.Event==='STAGE_COMPLETED') o.end=e.t;
+  }
+  stageRows.forEach(r=>{ const o=T[r.slug]||{rej:0,waits:[]}; r.start=o.start||null; r.end=o.end||null; r.rej=o.rej||0; r.waited=(o.waits||[]).reduce((a,b)=>a+b,0); r.openAt=(r.box==='?'&&o.openAt)?o.openAt:null; });
+  // זמני פאזות
+  const phaseEv={}; for(const e of events){ const k=(e.Phase||'').toUpperCase(); if(!k) continue; const o=phaseEv[k]=phaseEv[k]||{}; if(e.Event==='PHASE_STARTED'&&!o.start) o.start=e.t; if(e.Event==='PHASE_VERIFIED'||e.Event==='PHASE_COMPLETED') o.end=e.t; }
+  const completedEv = events.filter(e=>e.Event==='WORKFLOW_COMPLETED').pop();
+  const startedEv = events.find(e=>e.Event==='WORKFLOW_STARTED');
+  let status = val(pick(cs,/^status$/i))||'Running';
+  const execRows=stageRows.filter(r=>r.plan==='EXECUTE');
+  if(completedEv || (execRows.length && execRows.every(r=>r.box==='x'||r.box==='S'))) status='Completed';
+  const lastUpdated = Date.parse(val(pick(cs,/last updated/i))||'') || (hasAudit?events[events.length-1].t:null);
+  const startedAt = (startedEv&&startedEv.t) || Date.parse(val(pick(pi,/start/i))||'') || (stageRows.find(r=>r.start)||{}).start || null;
+  const completedAt = completedEv?completedEv.t:(status==='Completed'?lastUpdated:null);
+  const phases = PHASES.map((P,i)=>{
+    const rows=stageRows.filter(r=>r.def.p===i), planned=rows.filter(r=>r.plan==='EXECUTE');
+    let state = val(pick(pp,new RegExp('^'+P.name+'$','i')));
+    if(!state){ if(!planned.length) state='Skipped'; else if(planned.every(r=>r.box==='x'||r.box==='S')) state='Verified'; else if(planned.some(r=>r.box!==' ')) state='Active'; else state='Pending'; }
+    if(status==='Completed' && state==='Active') state='Verified';
+    const pe=phaseEv[P.key]||{};
+    const start = pe.start || Math.min(...planned.map(r=>r.start||Infinity));
+    const end = pe.end || (state==='Verified' ? Math.max(...planned.map(r=>r.end||-Infinity)) : null);
+    let kind = {Verified:'done',Active:'active',Pending:'pending',Skipped:'skip'}[state]||'pending';
+    const waitRow = planned.find(r=>r.box==='?'), revRow=planned.find(r=>r.box==='R');
+    if(kind==='active' && waitRow) kind='wait'; else if(kind==='active' && revRow) kind='rev';
+    return {i, state, kind, rows, planned, done:planned.filter(r=>r.box==='x').length,
+      start:isFinite(start)?start:null, end:isFinite(end)?end:null, waitRow, revRow};
+  });
+  const lifecycle = (val(pick(cs,/lifecycle phase/i))||'').toUpperCase();
+  let cur = PHASES.findIndex(p=>p.key===lifecycle);
+  if(cur<0){ const a=phases.find(p=>['active','wait','rev'].includes(p.kind)); cur=a?a.i:-1; }
+  const waiting = stageRows.find(r=>r.box==='?');
+  /* מקטעי זמן: עבודת סוכן והמתנה לאישור, לכל שלב */
+  const segs=[], openS={};
+  for(const e of events){
+    const sl=e.Stage; if(!sl) continue; const c=openS[sl]=openS[sl]||{};
+    if(e.Event==='STAGE_STARTED'||e.Event==='STAGE_REVISING'){ c.work=e.t; }
+    else if(e.Event==='STAGE_AWAITING_APPROVAL'){ if(c.work!=null){ segs.push({stage:sl,kind:'agent',start:c.work,end:e.t}); c.work=null; } c.wait=e.t; }
+    else if(e.Event==='GATE_APPROVED'||e.Event==='GATE_REJECTED'){ if(c.wait!=null){ segs.push({stage:sl,kind:'wait',start:c.wait,end:e.t,result:e.Event==='GATE_APPROVED'?'approved':'rejected'}); c.wait=null; } }
+    else if(e.Event==='STAGE_COMPLETED'){ if(c.work!=null){ segs.push({stage:sl,kind:'agent',start:c.work,end:e.t}); c.work=null; } }
+  }
+  for(const [sl,c] of Object.entries(openS)){
+    if(c.work!=null && !completedAt) segs.push({stage:sl,kind:'agent',start:c.work,end:now,open:true});
+    if(c.wait!=null && !completedAt) segs.push({stage:sl,kind:'wait',start:c.wait,end:now,open:true,result:'pending'});
+  }
+  segs.sort((a,b)=>a.start-b.start);
+  const sum=k=>segs.filter(x=>x.kind===k).reduce((a,x)=>a+(x.end-x.start),0);
+  const time={agent:sum('agent'), wait:sum('wait'), gates:segs.filter(x=>x.kind==='wait').length, rejections:segs.filter(x=>x.result==='rejected').length,
+    lead: startedAt ? (completedAt||now)-startedAt : null};
+  const o = org||{};
+  return {
+    id, repo, label, title:o.title || titleFromLabel(label), team:o.team||'לא ממופה', unit:o.unit||'לא ממופה', approver:o.approver||'לא ממופה',
+    scope:val(pick(pi,/^scope$/i))||val(pick(sc,/^scope$/i))||'—', type:val(pick(pi,/^project type$/i,/^type$/i))||'—',
+    guard:pick(sc,/guard policy/i,/change control/i), autonomy:val(pick(rt,/autonomy/i)),
+    status, running:status!=='Completed' && !/park|archiv/i.test(status), lifecycle, cur,
+    currentStage:val(pick(cs,/current stage/i)), nextStage:val(pick(cs,/next stage/i)),
+    lastUpdated, startedAt, completedAt, hasAudit, stages:stageRows, phases,
+    waiting, openWait: waiting&&waiting.openAt ? now-waiting.openAt : null, waitingKnown: !!(waiting&&waiting.openAt),
+    revising: stageRows.find(r=>r.box==='R'),
+    progress:{done:execRows.filter(r=>r.box==='x').length, planned:execRows.length}, segs, time, events
+  };
+}
+
+/* ================= נתוני דוגמה: נכתבים בפורמט האמיתי ועוברים דרך אותו קורא ================= */
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SAMPLE = [
+  {label:'261004-hr-portal', title:'HR-Portal', team:'Angular', unit:'יחידת משאבי אנוש', approver:'Product Owner', scope:'feature', type:'Greenfield', startDays:12, at:'approval-handoff', box:'?', openH:71, ui:1},
+  {label:'260916-customer-360', title:'Customer-360', team:'React', unit:'שירות לקוחות', approver:'Product Owner', scope:'enterprise', type:'Brownfield', startDays:30, at:'build-and-test', box:'?', openH:26, ui:1},
+  {label:'260926-billing-core', title:'Billing-Core', team:'.NET Core', unit:'כספים', approver:'ארכיטקט/ית', scope:'feature', type:'Brownfield', startDays:20, at:'code-generation', box:'?', openH:31},
+  {label:'261007-mobile-wallet', title:'Mobile-Wallet', team:'React', unit:'דיגיטל', approver:'Product Owner', scope:'mvp', type:'Greenfield', startDays:9, at:'user-stories', box:'?', openH:6, ui:1, guard:'off (from scope mvp)'},
+  {label:'260906-core-api', title:'Core-API', team:'.NET Core', unit:'מערכות ליבה', approver:'Tech Lead', scope:'feature', type:'Brownfield', startDays:40, at:'feedback-optimization', box:'-', autonomy:'autonomous'},
+  {label:'260928-data-ingest', title:'Data-Ingest', team:'.NET Core', unit:'אינטגרציה', approver:'Tech Lead', scope:'infra', type:'Brownfield', startDays:18, at:'deployment-execution', box:'-', guard:'relaxed (set by you)', autonomy:'autonomous'},
+  {label:'260920-smart-chat', title:'Smart-Chat', team:'React', unit:'דיגיטל', approver:'Product Owner', scope:'feature', type:'Greenfield', startDays:26, at:'observability-setup', box:'R', ui:1, autonomy:'gated'},
+  {label:'261012-claims-engine', title:'Claims-Engine', team:'.NET Core', unit:'תביעות', approver:'Product Owner', scope:'feature', type:'Brownfield', startDays:4, at:'requirements-analysis', box:'-'},
+  {label:'260901-search-service', title:'Search-Service', team:'Angular', unit:'אתרי מידע', approver:'Product Owner', scope:'feature', type:'Brownfield', startDays:45, doneDays:14, ui:1},
+  {label:'260924-portal-angular', title:'Portal-Angular', team:'Angular', unit:'אינטרנט', approver:'Product Owner', scope:'classic', type:'Greenfield', startDays:22, doneDays:7, ui:1}
+];
+function planFor(p){
+  const brown=p.type==='Brownfield', s=p.scope;
+  return STAGES.map(st=>{
+    let ex = st.p===0 || st.always;
+    if(s==='enterprise') ex = st.slug==='reverse-engineering' ? brown : true;
+    else if(s==='classic') ex = st.p===0 || (st.p===2 && (st.always || ['practices-discovery','user-stories','domain-design'].includes(st.slug) || (st.slug==='reverse-engineering'&&brown) || (st.slug==='refined-mockups'&&p.ui))) || (st.p===3 && st.slug!=='ci-pipeline') || st.slug==='intent-capture';
+    else if(s==='infra') ex = ex || ['feasibility','practices-discovery','nfr-requirements','infrastructure-design','ci-pipeline','deployment-pipeline','environment-provisioning','deployment-execution','observability-setup'].includes(st.slug) || (st.slug==='reverse-engineering'&&brown);
+    else { // feature / mvp
+      if(!ex) ex = ['feasibility','team-formation','practices-discovery','user-stories','domain-design','contract-design','functional-design','nfr-requirements','nfr-design','ci-pipeline'].includes(st.slug)
+        || (st.slug==='reverse-engineering'&&brown) || (['rough-mockups','refined-mockups'].includes(st.slug)&&p.ui) || (st.slug==='market-research'&&s==='mvp');
+      if(s==='feature' && st.p===4) ex = st.slug!=='incident-response' || brown;
+      if(s==='mvp' && st.p===4) ex = false;
+    }
+    return ex;
+  });
+}
+function iso(t){ return new Date(t).toISOString().replace(/\.\d{3}Z$/,'Z'); }
+function sampleFiles(p, now, seed){
+  const R=rng(seed), H=3600e3, plan=planFor(p);
+  const order=STAGES.map((s,i)=>({...s,i,ex:plan[i]})).filter(s=>s.ex);
+  const targetIdx = p.doneDays!=null ? order.length-1 : order.findIndex(s=>s.slug===p.at);
+  const ev=[]; let off=0; const push=(dt,o)=>{ off+=dt; ev.push({off,...o}); };
+  let lastPhase=-1;
+  push(0,{Event:'WORKFLOW_STARTED'});
+  order.slice(0,targetIdx+1).forEach((s,k)=>{
+    const isT=k===targetIdx && p.doneDays==null;
+    if(s.p!==lastPhase){ if(lastPhase>=0) ev.push({off,Event:'PHASE_VERIFIED',Phase:PHASES[lastPhase].key}); push(0.05,{Event:'PHASE_STARTED',Phase:PHASES[s.p].key}); lastPhase=s.p; }
+    push(0.1,{Event:'STAGE_STARTED',Stage:s.slug});
+    if(s.p===0){ push(0.02,{Event:'STAGE_COMPLETED',Stage:s.slug}); return; }
+    const work = (s.slug==='code-generation'?14:s.p===3?6:s.p===4?4:3) * (0.5+R()*1.2);
+    if(isT && p.box==='-') return;
+    push(work,{Event:'STAGE_AWAITING_APPROVAL',Stage:s.slug});
+    if(isT && p.box==='?') return;
+    const rejected = (isT && p.box==='R') || R()<0.18;
+    if(rejected){ push(1+R()*14,{Event:'GATE_REJECTED',Stage:s.slug}); push(0.01,{Event:'STAGE_REVISING',Stage:s.slug}); if(isT) return; push(1+R()*4,{Event:'STAGE_AWAITING_APPROVAL',Stage:s.slug}); }
+    push(0.5+R()*R()*30,{Event:'GATE_APPROVED',Stage:s.slug}); push(0.01,{Event:'STAGE_COMPLETED',Stage:s.slug});
+  });
+  if(p.doneDays!=null){ ev.push({off,Event:'PHASE_VERIFIED',Phase:PHASES[lastPhase].key}); push(0.1,{Event:'WORKFLOW_COMPLETED'}); }
+  // התאמת קנה מידה: הפרויקט מתחיל לפני startDays ומסתיים (או מגיע לנקודה הנוכחית) בזמן הנכון
+  const start=now-p.startDays*24*H;
+  const endAt = p.doneDays!=null ? now-p.doneDays*24*H : now-(p.box==='?'?p.openH*H : p.box==='R'?3*H : 5*H);
+  const f=(endAt-start)/(off*H);
+  ev.forEach(e=>{ e.t=start+e.off*H*f; });
+  if(p.box==='R'){ /* ההגעה לתיקון: אחרון */ }
+  // audit
+  const audit = ev.map(e=>[`## ${e.Event}`,`**Timestamp**: ${iso(e.t)}`,`**Event**: ${e.Event}`,e.Stage?`**Stage**: ${e.Stage}`:null,e.Phase?`**Phase**: ${e.Phase}`:null,'','---'].filter(x=>x!==null).join('\n')).join('\n');
+  // state
+  const done=p.doneDays!=null;
+  const boxOf=(s,i)=>{ if(!plan[i]) return ' '; const k=order.findIndex(o=>o.slug===s.slug); if(done||k<targetIdx) return 'x'; if(k===targetIdx) return p.box; return ' '; };
+  const tgt=order[targetIdx], nxt=order[targetIdx+1];
+  const phaseState=PHASES.map((P,pi)=>{ const ex=order.filter(o=>o.p===pi); if(!ex.length) return 'Skipped'; if(done) return 'Verified'; if(pi<tgt.p) return 'Verified'; if(pi===tgt.p) return 'Active'; return 'Pending'; });
+  const lines=['# AI-DLC State','','## Project Information',`- **Project**: ${p.title} – סימולציה`,`- **Project Type**: ${p.type}`,'- **Project Type Source**: workspace scan',`- **Scope**: ${p.scope}`,`- **Start Date**: ${iso(start)}`,'',
+    '## Scope Configuration','- **Depth**: Standard','- **Test Strategy**: Standard','- **Review Override**:',`- **Guard Policy**: ${p.guard||`strict (from scope ${p.scope})`}`,`- **Plan Approval**: on (from scope ${p.scope})`,'',
+    '## Runtime State', p.autonomy?`- **Construction Autonomy Mode**: ${p.autonomy}`:'- **Revision Count**: 0','',
+    '## Phase Progress',...PHASES.map((P,i)=>`- **${P.name}**: ${phaseState[i]}`),'','## Stage Progress'];
+  PHASES.forEach((P,pi)=>{ lines.push(`### ${P.key} PHASE`); STAGES.forEach((s,i)=>{ if(s.p===pi) lines.push(`- [${boxOf(s,i)}] ${s.slug} — ${plan[i]?'EXECUTE':'SKIP'}`); }); });
+  lines.push('','## Current Status',`- **Lifecycle Phase**: ${done?'OPERATION':PHASES[tgt.p].key}`,`- **Current Stage**: ${done?'—':tgt.slug}`,`- **Next Stage**: ${done||!nxt?'—':nxt.slug}`,`- **Status**: ${done?'Completed':'Running'}`,`- **Last Updated**: ${iso(ev[ev.length-1].t)}`);
+  return {stateMd:lines.join('\n'), auditMd:audit};
+}
+
+/* ================= מצב האפליקציה ================= */
+const app = { intents:[], now:Date.parse(CONFIG.sampleNow), source:'sample', org:{}, liveHandle:null, timer:null, asOf:null, filter:'all', team:'', q:'', phase:null, open:new Set() };
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function announce(m){ const l=$('live'); l.textContent=''; setTimeout(()=>l.textContent=m,40); }
+function fmtDur(ms){ if(ms==null||!isFinite(ms)) return '—'; const m=Math.round(ms/60000); if(m<60) return `${m} דק׳`; const h=Math.round(m/60); if(h<24) return `${h} ש׳`; const d=Math.floor(h/24), r=h%24; return r?`${d} י׳ ${r} ש׳`:`${d} י׳`; }
+function fmtDate(t){ return t?new Date(t).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'—'; }
+
+function loadSample(){
+  const now=Date.parse(CONFIG.sampleNow);
+  app.intents = SAMPLE.map((p,i)=>{ const f=sampleFiles(p,now,1000+i*37); return buildIntent({id:'sample/'+p.label, repo:'דוגמה', label:p.label, stateMd:f.stateMd, auditMds:[f.auditMd], now, org:{title:p.title,team:p.team,unit:p.unit,approver:p.approver}}); });
+  app.now=now; app.source='sample'; app.asOf=now; stopLive(); render(); announce('נטענו נתוני הדוגמה');
+}
+
+/* ---------- קבצים אמיתיים ---------- */
+const PATH_RX=/(?:^|\/)(?:([^/]+)\/)?aidlc\/spaces\/([^/]+)\/intents\/([^/]+)\/(aidlc-state\.md|audit\/[^/]+\.md)$/;
+function groupFiles(entries){ // entries: [{path, text}]
+  const g={};
+  for(const {path,text} of entries){
+    const norm=path.replace(/\\/g,'/'); const m=PATH_RX.exec(norm); if(!m) continue;
+    const key=norm.slice(0, norm.indexOf('/intents/'+m[3]+'/')+('/intents/'+m[3]).length);
+    const o=g[key]=g[key]||{key, repo:m[1]||'ריפו', space:m[2], label:m[3], stateMd:null, audits:[]};
+    if(m[4]==='aidlc-state.md') o.stateMd=text; else o.audits.push(text);
+  }
+  return Object.values(g).filter(o=>o.stateMd);
+}
+function ingest(entries, mode, at){
+  // במצב לא מקוון: זמן השמירה, כדי שזמני ההמתנה לא ימשיכו לגדול על נתונים ישנים
+  const now=at||Date.now(); const groups=groupFiles(entries);
+  if(!groups.length){ announce('לא נמצאו קובצי aidlc-state.md בתיקייה שנבחרה'); alert('לא נמצאו קובצי aidlc-state.md.\nבחרו תיקייה שמכילה ריפו עם תיקיית aidlc/spaces/…/intents/.'); return false; }
+  app.intents = groups.map(o=>buildIntent({id:`${o.repo}/${o.space}/${o.label}`, repo:o.repo, label:o.label, stateMd:o.stateMd, auditMds:o.audits, now, org:app.org[`${o.repo}/${o.space}/${o.label}`]||app.org[o.label]||app.org[o.repo]}));
+  app.now=now; app.asOf=now; app.source=mode; render();
+  announce(`נטענו ${groups.length} עבודות`); return true;
+}
+async function readFolderInput(files){
+  const list=[...files].filter(f=>/aidlc\/spaces\/.+\/intents\/.+\/(aidlc-state\.md|audit\/.+\.md)$/.test((f.webkitRelativePath||f.name).replace(/\\/g,'/')));
+  const entries=await Promise.all(list.map(async f=>({path:f.webkitRelativePath||f.name, text:await f.text()})));
+  ingest(entries,'folder');
+}
+async function walk(dir, base, out, depth){
+  if(depth>12) return;
+  for await (const [name,h] of dir.entries()){
+    const p=base?base+'/'+name:name;
+    if(h.kind==='directory'){ if(CONFIG.skipDirs.includes(name)) continue; await walk(h,p,out,depth+1); }
+    else if(/\.md$/.test(name) && /aidlc\/spaces\/.+\/intents\//.test(p)){ out.push({path:p, text:await (await h.getFile()).text()}); }
+  }
+}
+async function readLive(){
+  if(!app.liveHandle) return;
+  try{ const out=[]; await walk(app.liveHandle, app.liveHandle.name, out, 0); ingest(out,'live'); }
+  catch(e){ stopLive(); announce('החיבור לתיקייה נותק'); alert('לא ניתן לקרוא את התיקייה: '+e.message); }
+}
+function stopLive(){ clearInterval(app.timer); app.timer=null; if(app.source!=='live') app.liveHandle=null; }
+
+/* ================= חישובי לוח ================= */
+function visible(){
+  const q=app.q.trim().toLowerCase(), recent=app.now-CONFIG.recentDays*864e5;
+  return app.intents.filter(x=>{
+    const isRecentDone = !x.running && x.completedAt && x.completedAt>=recent;
+    if(!x.running && !isRecentDone) return false;
+    if(app.filter==='running' && !x.running) return false;
+    if(app.filter==='waiting' && !x.waiting) return false;
+    if(app.filter==='done' && x.running) return false;
+    if(app.team && x.team!==app.team) return false;
+    if(app.phase!=null && (!x.running || x.cur!==app.phase)) return false;
+    if(q && !(x.title.toLowerCase().includes(q)||x.label.includes(q))) return false;
+    return true;
+  }).sort((a,b)=> (b.running-a.running) || ((b.openWait||0)-(a.openWait||0)) || (b.cur-a.cur));
+}
+function kpis(){
+  const recent=app.now-CONFIG.recentDays*864e5;
+  const run=app.intents.filter(x=>x.running), wait=run.filter(x=>x.waiting);
+  const done=app.intents.filter(x=>!x.running && x.completedAt && x.completedAt>=recent);
+  const known=wait.filter(x=>x.waitingKnown); const longest=known.slice().sort((a,b)=>b.openWait-a.openWait)[0];
+  const avgWait = known.length? known.reduce((a,x)=>a+x.openWait,0)/known.length : null;
+  const leads=done.filter(x=>x.startedAt&&x.completedAt).map(x=>x.completedAt-x.startedAt);
+  const avgLead = leads.length? leads.reduce((a,b)=>a+b,0)/leads.length : null;
+  const prog = run.length? Math.round(run.reduce((a,x)=>a+(x.progress.planned?x.progress.done/x.progress.planned:0),0)/run.length*100) : 0;
+  return {run, wait, done, longest, avgWait, avgLead, prog};
+}
+
+/* ================= רינדור ================= */
+const PHASE_CLS=['p0','p1','p2','p3','p4'];
+function setVer(){
+  const sv=app.server&&app.server.health&&app.server.health.version;
+  $('appVer').innerHTML=`<bdi dir="ltr">v${esc(CONFIG.version)}</bdi>${sv?` · שרת <bdi dir="ltr">v${esc(sv)}</bdi>`:''}`;
+  $('appVer').title=`גרסת הפורטל ${CONFIG.version}, נשמרה ${CONFIG.saved}${sv?` · גרסת השרת ${sv}`:''}`;
+}
+function render(){
+  const K=kpis();
+  $('appSub').textContent = app.source==='sample' ? 'אב-טיפוס · נתוני דוגמה' : `${app.intents.length} עבודות · ${new Set(app.intents.map(x=>x.repo)).size} ריפו`;
+  $('liveText').textContent = app.source==='server' ? `שרת הסנכרון · ${new Date(app.asOf).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}` : app.source==='live' ? `חי · נקרא ב-${new Date(app.asOf).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}` : app.source==='folder' ? 'תמונת מצב מתיקייה' : 'נתוני דוגמה';
+  if(app.source==='server'&&app.offline) $('liveText').textContent=`לא מקוון · נתונים מ-${fmtDate(app.asOf)}`;
+  $('liveBadge').classList.toggle('on', (app.source==='live'||app.source==='server')&&!app.offline);
+  $('liveBadge').classList.toggle('off', !!app.offline);
+  setVer();
+  // headline
+  const L=K.longest;
+  $('headline').innerHTML = !K.run.length ? 'אין כרגע פרויקטים על הפס.'
+    : `<strong>${K.run.length} פרויקטים על הפס</strong>, ${K.wait.length? `${K.wait.length} מהם מחכים עכשיו לאישור אנושי.`:'ואף אחד לא מחכה לאישור.'}${L?` הכי הרבה מחכה <bdi>${esc(L.title)}</bdi>, כבר ${fmtDur(L.openWait)}, בשלב <bdi>${L.waiting.def.num} ${esc(L.waiting.def.name)}</bdi>.`:''}`;
+  $('asof').textContent = `נכון ל-${new Date(app.now).toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}. מוצגים פרויקטים על הפס, ופרויקטים שיצאו ממנו ב-${CONFIG.recentDays} הימים האחרונים.`;
+  const noAudit=app.intents.filter(x=>!x.hasAudit).length;
+  $('notice').textContent = app.source==='sample' ? 'נתוני דוגמה' : noAudit ? `${noAudit} בלי audit: מיקום בלי זמנים` : 'נתונים אמיתיים, כולל זמנים';
+  $('notice').title = app.source==='sample' ? 'נכתבו בפורמט של aidlc-state.md ו-audit, ועוברים דרך אותו קורא שיקרא את הקבצים האמיתיים.' : '';
+  // מספרים גדולים
+  $('bigNums').innerHTML = `<div><b>${K.run.length}</b><span>על הפס</span></div><div class="w"><b>${K.wait.length}</b><span>מחכים לאישור אנושי</span></div><div class="d"><b>${K.done.length}</b><span>יצאו ב-${CONFIG.recentDays} יום</span></div>`;
+  // מה דורש תשומת לב
+  const waits=K.wait.filter(x=>x.waitingKnown).sort((a,b)=>b.openWait-a.openWait);
+  if(L){
+    const more=waits.filter(x=>x!==L);
+    $('attn').className='attn';
+    $('attn').innerHTML = `<span class="a-ic" aria-hidden="true">‖</span><span class="a-k">הכי הרבה זמן מחכה לאישור</span><span class="a-name"><bdi>${esc(L.title)}</bdi> · ${fmtDur(L.openWait)}</span><span class="a-det">שלב <bdi>${L.waiting.def.num} ${esc(L.waiting.def.name)}</bdi> · ${esc(L.waiting.def.he)} · מאשר/ת: ${esc(L.approver)}</span>
+      <div class="a-row"><button class="a-go" data-jump="${esc(L.id)}">פתיחת הפרויקט</button>${more.length?`<span class="a-more">מחכים גם:${more.map(x=>`<button data-jump="${esc(x.id)}" aria-label="${esc(x.title)}, מחכה ${fmtDur(x.openWait)}"><bdi>${esc(x.title)}</bdi> · ${fmtDur(x.openWait)}</button>`).join('')}</span>`:''}</div>`;
+  } else {
+    $('attn').className='attn calm';
+    $('attn').innerHTML = `<span class="a-ic" aria-hidden="true">✓</span><span class="a-k">אין שערים פתוחים</span><span class="a-name">אף פרויקט לא מחכה לאישור</span><span class="a-det">${K.run.length?'כל הפרויקטים על הפס נמצאים בעבודה.':'אין כרגע פרויקטים על הפס.'}</span>`;
+  }
+  // מונים על כפתורי הסינון
+  const recent=app.now-CONFIG.recentDays*864e5, onLine=app.intents.filter(x=>x.running||(x.completedAt&&x.completedAt>=recent));
+  const cnt={all:onLine.length, running:onLine.filter(x=>x.running).length, waiting:onLine.filter(x=>x.running&&x.waiting).length, done:onLine.filter(x=>!x.running).length};
+  document.querySelectorAll('[data-count]').forEach(el=>el.textContent=cnt[el.dataset.count]);
+  // floor
+  const run=app.intents.filter(x=>x.running);
+  const doneRecent=K.done;
+  $('floor').innerHTML = PHASES.map((P,i)=>{
+    const here=run.filter(x=>x.cur===i);
+    return `<div class="station" data-p="${i}" role="listitem" ${app.phase===i?'aria-current="true"':''}>
+      <button class="st-head" data-station="${i}" aria-pressed="${app.phase===i}" aria-label="${P.he}: ${here.length} פרויקטים. לחיצה מסננת"><span class="st-name">${P.he}</span><span class="st-en">${P.name}</span><span class="st-count">${here.length}</span></button>
+      <div class="tokens">${here.map(token).join('')}</div></div>`;
+  }).join('') + `<div class="station out" role="listitem"><div class="st-head" style="text-align:center;padding-bottom:10px"><span class="st-name">יצאו מהפס</span><span class="st-en">${CONFIG.recentDays} יום אחרונים</span><span class="st-count">${doneRecent.length}</span></div><div class="tokens">${doneRecent.map(token).join('')}</div></div>`;
+  // stats
+  $('stats').innerHTML = [
+    [K.avgWait!=null?fmtDur(K.avgWait):'—','המתנה ממוצעת לשער פתוח',''],
+    [K.avgLead!=null?fmtDur(K.avgLead):'—','זמן מחזור ממוצע (יצאו מהפס)',''],
+    [K.prog+'%','התקדמות ממוצעת (על הפס)','']
+  ].map(([v,k,c])=>`<div class="stat"><div class="v ${c}">${v}</div><div class="k">${k}</div></div>`).join('');
+  // team select
+  const teams=[...new Set(app.intents.map(x=>x.team))].sort();
+  $('teamSel').innerHTML = `<option value="">כל הצוותים</option>`+teams.map(t=>`<option ${t===app.team?'selected':''}>${esc(t)}</option>`).join('');
+  renderTable();
+  $('footer').innerHTML = `<span>${esc(CONFIG.footer)}</span><span>${esc(CONFIG.notice)}</span>`;
+}
+function token(x){
+  const cls = !x.running?'done':x.waiting?'wait':x.revising?'rev':'';
+  const ic = !x.running?'✓':x.waiting?`‖ ${x.waitingKnown?fmtDur(x.openWait):''}`:x.revising?'↺':'●';
+  const lab = `${x.title}: ${!x.running?'יצא מהפס':x.waiting?'מחכה לאישור'+(x.waitingKnown?' '+fmtDur(x.openWait):''):x.revising?'בתיקון':'בעבודה'}`;
+  return `<button class="token ${cls}" data-jump="${esc(x.id)}" aria-label="${esc(lab)}"><span class="nm"><bdi>${esc(x.title)}</bdi></span><span class="ic">${ic}</span></button>`;
+}
+function statusPill(x){ return !x.running?'<span class="status done">יצא מהפס</span>':x.waiting?'<span class="status wait">מחכה לאישור</span>':/park/i.test(x.status)?'<span class="status park">מושהה</span>':x.revising?'<span class="status wait" style="color:var(--rev);background:var(--rev-soft)">בתיקון</span>':'<span class="status run">בעבודה</span>'; }
+function nowLine(x){
+  if(!x.running) return `<span style="color:var(--done)">✓</span> יצא מהפס ב-${x.completedAt?new Date(x.completedAt).toLocaleDateString('he-IL'):'—'}`;
+  if(x.waiting) return `<span class="w">‖ מחכה לאישור${x.waitingKnown?' '+fmtDur(x.openWait):''}</span> · שלב <bdi>${x.waiting.def.num} ${esc(x.waiting.def.name)}</bdi>`;
+  if(x.revising) return `<span class="r">↺ בתיקון</span> · שלב <bdi>${x.revising.def.num} ${esc(x.revising.def.name)}</bdi>`;
+  const st=STAGE_BY[x.currentStage]; return `● ${x.cur>=0?PHASES[x.cur].he:''}${st?` · שלב <bdi>${st.num} ${esc(st.name)}</bdi>`:''}`;
+}
+function renderCards(rows){
+  const el=$('cards'); if(!el) return;
+  if(!rows.length){ el.innerHTML='<div class="empty">אין פרויקטים שמתאימים לסינון. נסו "הכול" או צוות אחר.</div>'; return; }
+  el.innerHTML = rows.map(x=>{
+    const open=app.open.has(x.id), total=x.startedAt?fmtDur((x.completedAt||app.now)-x.startedAt):'—';
+    const caps=x.phases.map(ph=>`<span class="cap ${PHASE_CLS[ph.i]} k-${ph.kind}" style="--pct:${ph.planned.length?Math.round(ph.done/ph.planned.length*100):0}%"></span>`).join('');
+    const lbls=PHASES.map((P,i)=>`<span class="${x.running&&i===x.cur?'on':''}">${P.he}</span>`).join('');
+    const tmp=document.createElement('div'); tmp.innerHTML=nowLine(x);
+    const label=`${x.title}. ${tmp.textContent}. ${x.phases.map(ph=>cellLabel(ph)).join('. ')}`;
+    return `<article class="pcard ${x.waiting?'is-wait':''}" id="c-${cssId(x.id)}" role="listitem" aria-label="${esc(label)}">
+      <div class="pc-top"><span class="pc-t"><bdi>${esc(x.title)}</bdi></span>${statusPill(x)}</div>
+      <div class="pc-meta"><bdi>${esc(x.team)}</bdi> · ${esc(x.scope)} · ${total} על הפס${x.hasAudit?'':' · מצב בלבד'}</div>
+      <div class="capsule" aria-hidden="true">${caps}</div><div class="cap-lbl" aria-hidden="true">${lbls}</div>
+      <div class="pc-now">${nowLine(x)}</div>
+      <button class="pc-exp" data-exp="${esc(x.id)}" aria-expanded="${open}">${open?'הסתרת 33 השלבים':'הצגת 33 השלבים'}</button>
+      ${open?`<div class="pc-det">${x.phases.map(ph=>`<section class="pc-ph"><h4>${PHASES[ph.i].he} <span>${ph.kind==='skip'?'לא בתוכנית':`${ph.done}/${ph.planned.length}`}</span></h4>${ph.rows.map(stageLine).join('')}</section>`).join('')}</div>`:''}
+    </article>`;
+  }).join('');
+}
+function cellLabel(ph){ const P=PHASES[ph.i]; return {done:`${P.he} הושלמה`,active:`${P.he} בעבודה, ${ph.done} מתוך ${ph.planned.length}`,wait:`${P.he} מחכה לאישור`,rev:`${P.he} בתיקון`,skip:`${P.he} לא בתוכנית`,pending:`${P.he} טרם התחילה`}[ph.kind]; }
+function visibleEl(...els){ return els.find(e=>e && e.getClientRects().length); }
+function renderTable(){
+  $('thead').innerHTML = `<tr><th scope="col">פרויקט</th>${PHASES.map(P=>`<th scope="col" class="ph">${P.he}<i>${P.name}</i></th>`).join('')}<th scope="col">זמן על הפס</th><th scope="col">עדכון אחרון</th><th scope="col"><span class="sr-only">פירוט</span></th></tr>`;
+  const rows=visible();
+  renderCards(rows);
+  if(!rows.length){ $('tbody').innerHTML=`<tr><td colspan="9"><div class="empty">אין פרויקטים שמתאימים לסינון. נסו "הכול" או צוות אחר.</div></td></tr>`; return; }
+  $('tbody').innerHTML = rows.map(x=>{
+    const st = !x.running?'<span class="status done">יצא מהפס</span>':x.waiting?'<span class="status wait">מחכה לאישור</span>':/park/i.test(x.status)?'<span class="status park">מושהה</span>':'<span class="status run">בעבודה</span>';
+    const total = x.startedAt ? fmtDur((x.completedAt||app.now)-x.startedAt) : '—';
+    const open = app.open.has(x.id);
+    return `<tr class="row" id="r-${cssId(x.id)}">
+      <td class="name"><span class="pname"><bdi>${esc(x.title)}</bdi>${st}</span><span class="pmeta"><bdi>${esc(x.team)}</bdi> · ${esc(x.scope)} ${x.hasAudit?'':'<span class="src-badge">מצב בלבד</span>'}</span></td>
+      ${x.phases.map(ph=>`<td>${cell(x,ph)}</td>`).join('')}
+      <td class="num">${total}<small>${x.progress.done}/${x.progress.planned} שלבים</small></td>
+      <td class="num">${fmtDate(x.lastUpdated)}</td>
+      <td><button class="exp" data-exp="${esc(x.id)}" aria-expanded="${open}" aria-controls="d-${cssId(x.id)}" aria-label="${open?'סגירת':'פתיחת'} 33 השלבים של ${esc(x.title)}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td>
+    </tr>${open?detailRow(x):''}`;
+  }).join('');
+}
+function cssId(s){ return s.replace(/[^a-zA-Z0-9_-]/g,'_'); }
+function cell(x,ph){
+  const c=PHASE_CLS[ph.i], P=PHASES[ph.i];
+  const dur = ph.start ? fmtDur((ph.end || (ph.kind==='done'?null:app.now)) - ph.start) : null;
+  const n=`${ph.done}/${ph.planned.length}`;
+  let inner, label;
+  switch(ph.kind){
+    case 'done': inner=`<span class="sym">✓</span>${dur||n}`; label=`${P.he}: הושלמה${dur?' ב-'+dur:''}`; break;
+    case 'active': inner=`<span class="sym">●</span>${n}${dur?' · '+dur:''}`; label=`${P.he}: בעבודה, ${ph.done} מתוך ${ph.planned.length} שלבים${dur?', '+dur:''}`; break;
+    case 'wait': { const w=x.waitingKnown?fmtDur(x.openWait):''; inner=`<span class="sym">‖</span>${ph.waitRow.def.num}${w?' · '+w:''}`; label=`${P.he}: מחכה לאישור בשלב ${ph.waitRow.def.num} ${ph.waitRow.def.name}${w?', '+w:''}`; break; }
+    case 'rev': inner=`<span class="sym">↺</span>${ph.revRow.def.num} בתיקון`; label=`${P.he}: שלב ${ph.revRow.def.num} בתיקון אחרי דחייה`; break;
+    case 'skip': inner='לא בתוכנית'; label=`${P.he}: לא בתוכנית`; break;
+    default: inner='<span aria-hidden="true">·</span>'; label=`${P.he}: טרם התחילה`;
+  }
+  const pct = ph.planned.length? Math.round(ph.done/ph.planned.length*100):0;
+  return `<div class="cell ${c} k-${ph.kind}" style="--pct:${pct}%" role="img" aria-label="${esc(label)}">${inner}</div>`;
+}
+function detailRow(x){
+  const g=x.guard; const guard=g?`${g.value}${g.source?` (${g.source})`:''}`:'—';
+  return `<tr class="detail" id="d-${cssId(x.id)}"><td colspan="9"><div class="det">
+    <div class="det-meta"><span>יחידה: <b>${esc(x.unit)}</b></span><span>מאשר נדרש: <b>${esc(x.approver)}</b></span><span>פרופיל: <b>${esc(x.scope)}</b></span><span>סוג: <b>${esc(x.type)}</b></span><span>Guard Policy: <b>${esc(guard)}</b></span><span>אוטונומיה בבנייה: <b>${esc(x.autonomy||'—')}</b></span><span>התחלה: <b>${fmtDate(x.startedAt)}</b></span><span>מקור: <span class="src-badge ${x.hasAudit?'full':''}">${x.hasAudit?'מצב + audit':'מצב בלבד'}</span></span><span>נתיב: <b dir="ltr">${esc(x.id)}</b></span></div>
+    <div class="det-grid">${x.phases.map(ph=>`<div class="det-col"><h4>${PHASES[ph.i].he} <span>${ph.kind==='skip'?'לא בתוכנית':`${ph.done}/${ph.planned.length}`}</span></h4>${ph.rows.map(stageLine).join('')}</div>`).join('')}</div>
+  </div></td></tr>`;
+}
+function stageLine(r){
+  const skip=r.plan==='SKIP';
+  const map={'x':['x','✓','הושלם'],'-':['a','●','בביצוע'],'?':['q','‖','מחכה לאישור'],'R':['r','↺','בתיקון'],'S':['skip','–','דולג'],' ':['','○','טרם החל']};
+  const [cls,sym,word]=skip?['skip','–','לא בתוכנית']:(map[r.box]||map[' ']);
+  let d='';
+  if(r.box==='?' && r.openAt) d=`ממתין ${fmtDur(app.now-r.openAt)}`;
+  else if(r.box==='x' && r.start && r.end) d=fmtDur(r.end-r.start) + (r.waited?` · המתנה ${fmtDur(r.waited)}`:'');
+  else if(r.box==='-' && r.start) d=fmtDur(app.now-r.start);
+  if(r.rej) d+=`${d?' · ':''}${r.rej} דחיות`;
+  return `<div class="stg ${cls?'k-'+cls:''}" aria-label="${esc(`${r.def.num} ${r.def.name}: ${word}${d?', '+d:''}`)}"><span class="s" aria-hidden="true">${sym}</span><span class="t"><b>${r.def.num} ${esc(r.def.name)}</b><span>${esc(r.def.he)}${!r.def.always&&r.def.p>0?'<span class="tag">תנאי</span>':''}</span></span><span class="d">${d}</span></div>`;
+}
+
+/* ================= אירועים ================= */
+document.addEventListener('click',e=>{
+  const ex=e.target.closest('[data-exp]'); if(ex){ const id=ex.dataset.exp; app.open.has(id)?app.open.delete(id):app.open.add(id); renderTable(); const b=visibleEl(...document.querySelectorAll(`[data-exp="${CSS.escape(id)}"]`)); b&&b.focus({preventScroll:true}); return; }
+  const st=e.target.closest('[data-station]'); if(st){ const i=+st.dataset.station; app.phase = app.phase===i?null:i; render(); announce(app.phase==null?'הסינון לפי תחנה בוטל':`מסונן לתחנת ${PHASES[i].he}`); return; }
+  const tk=e.target.closest('[data-jump]'); if(tk){ const id=tk.dataset.jump; if(typeof setView==='function') setView('line'); app.filter='all'; app.phase=null; app.team=''; app.q=''; $('q').value=''; document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==='all')); app.open.add(id); render(); const row=visibleEl($('r-'+cssId(id)),$('c-'+cssId(id))); if(row){ row.scrollIntoView({block:'center',behavior:document.documentElement.classList.contains('a-still')?'auto':'smooth'}); const b=row.querySelector('[data-exp]')||document.querySelector(`#c-${cssId(id)} [data-exp]`); b&&b.focus({preventScroll:true}); } return; }
+  const f=e.target.closest('[data-f]'); if(f){ app.filter=f.dataset.f; document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===app.filter)); renderTable(); announce(`מוצגים ${visible().length} פרויקטים`); return; }
+});
+$('teamSel').onchange=e=>{ app.team=e.target.value; renderTable(); announce(`מוצגים ${visible().length} פרויקטים`); };
+$('q').oninput=e=>{ app.q=e.target.value; renderTable(); };
+$('srcSample').onclick=()=>{ closePop(); loadSample(); };
+async function loadServer(silent){
+  const base=CONFIG.syncApi||'api/';
+  try{
+    const r=await fetch(base+'files',{credentials:'include',cache:'no-store',headers:{Accept:'application/json','X-Aidlc-Client':'1'}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const off=r.headers.get('X-Aidlc-Offline'), was=!!app.offline; app.offline=off!=null;   // הגיע מה-Service Worker כי השרת לא ענה
+    const at=app.offline?(Date.parse(off)||Date.now()):undefined;
+    const entries=await r.json(); stopLive();
+    if(app.offline&&!was) toastOrAlert(`השרת לא זמין. מוצגים הנתונים האחרונים שנשמרו במכשיר (${fmtDate(at)}). מסך הניהול לא זמין עד שהשרת יחזור.`);
+    if(!app.offline&&was) toastOrAlert('השרת חזר. הנתונים עודכנו.');
+    if(ingest(entries,'server',at)){ clearInterval(app.timer); app.timer=setInterval(()=>loadServer(true), CONFIG.refreshMs); if(typeof serverConnected==='function') serverConnected(); }
+  }catch(e){ if(app.server) app.server.reachable=false; if(typeof renderArch==='function') renderArch(); if(!silent) toastOrAlert('לא ניתן להתחבר לשרת הסנכרון ('+e.message+'). בדקו את CONFIG.syncApi.'); }
+}
+function toastOrAlert(m){ if(typeof toast==='function') toast(m); else alert(m); }
+$('srcServer').onclick=()=>{ closePop(); loadServer(); };
+$('srcFolder').onclick=()=>{ closePop(); $('folderInput').click(); };
+$('folderInput').onchange=e=>{ if(e.target.files.length) readFolderInput(e.target.files); e.target.value=''; };
+$('srcLive').onclick=async()=>{
+  closePop();
+  if(!window.showDirectoryPicker){ alert('חיבור חי זמין ב-Chrome וב-Edge. בדפדפן הזה אפשר לטעון תיקייה פעם אחת.'); return; }
+  try{ app.liveHandle=await window.showDirectoryPicker({mode:'read'}); app.source='live'; await readLive(); clearInterval(app.timer); app.timer=setInterval(readLive, CONFIG.refreshMs); }
+  catch(err){ if(err.name!=='AbortError') alert('לא ניתן לפתוח את התיקייה: '+err.message); }
+};
+$('srcMap').onclick=()=>{ closePop(); $('mapInput').click(); };
+$('mapInput').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ app.org=JSON.parse(await f.text()); announce('המיפוי הארגוני נטען'); if(app.source==='live') readLive(); else if(app.source==='sample') render(); else alert('המיפוי נטען. טענו שוב את התיקייה כדי להחיל אותו.'); }catch(err){ alert('קובץ המיפוי אינו JSON תקין: '+err.message); } };
+
+/* ---------- ייצוא ---------- */
+function download(name, text, type){ const b=new Blob(['\ufeff'+text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+const stamp=()=>new Date().toISOString().slice(0,10);
+function phaseText(x,ph){ const d=ph.start?fmtDur((ph.end||(ph.kind==='done'?null:app.now))-ph.start):''; return {done:`✓ ${d}`,active:`● ${ph.done}/${ph.planned.length} ${d}`,wait:`‖ ${ph.waitRow?ph.waitRow.def.num:''} ${x.waitingKnown?fmtDur(x.openWait):''}`,rev:'↺ בתיקון',skip:'לא בתוכנית',pending:'—'}[ph.kind].trim(); }
+$('expMd').onclick=()=>{ closePop(); const rows=visible(); const lrm='\u200E'; const mx=s=>esc(s).replace(/\|/g,'\\|');   /* SEC-04: בלי HTML גולמי בקובץ */
+  const md=[`<div dir="rtl" lang="he">`,'',`# ${CONFIG.exportTitle}`,'',`**${CONFIG.notice}**`,'',`## קווי הייצור`,'',`נכון ל-${new Date(app.now).toLocaleString('he-IL')} · ${rows.length} פרויקטים · סינון: ${app.filter}${app.team?' · '+mx(app.team):''}`,'',
+    `| פרויקט | צוות | ${PHASES.map(p=>p.he).join(' | ')} | זמן על הפס |`,`|${' --- |'.repeat(8)}`,
+    ...rows.map(x=>`| ${lrm}${mx(x.title)}${lrm} | ${mx(x.team)} | ${x.phases.map(ph=>phaseText(x,ph)).join(' | ')} | ${x.startedAt?fmtDur((x.completedAt||app.now)-x.startedAt):'—'} |`),'','---',`${CONFIG.exportTitle} · ${CONFIG.footer} · גרסה ${CONFIG.version} · יוצא ${new Date().toLocaleString('he-IL')}`,'',CONFIG.notice,'','</div>'].join('\n');
+  download(`Unified-Portal-AI-DLC-${stamp()}.md`, md, 'text/markdown;charset=utf-8'); announce('קובץ Markdown נוצר'); };
+$('expCsv').onclick=()=>{ closePop(); const rows=visible(); const q=s=>{ let v=String(s??''); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return `"${v.replace(/"/g,'""')}"`; };   /* SEC-05: מניעת הזרקת נוסחאות */
+  const head=['פרויקט','צוות','יחידה','פרופיל','סטטוס','פאזה נוכחית','שלב נוכחי','ממתין לאישור (שעות)',...PHASES.map(p=>`${p.he} (שעות)`),'עבודת סוכן (שעות)','המתנה לאישור (שעות)','% המתנה','דחיות','T2M (ימים)','התחלה','סיום'];
+  const lines=rows.map(x=>[x.title,x.team,x.unit,x.scope,x.running?(x.waiting?'מחכה לאישור':'בעבודה'):'יצא מהפס',x.cur>=0?PHASES[x.cur].he:'',x.currentStage||'',x.waitingKnown?(x.openWait/36e5).toFixed(1):'',...x.phases.map(ph=>ph.start?(((ph.end||(ph.kind==='done'?ph.start:app.now))-ph.start)/36e5).toFixed(1):''),x.hasAudit?(x.time.agent/36e5).toFixed(1):'',x.hasAudit?(x.time.wait/36e5).toFixed(1):'',x.hasAudit&&x.time.lead?Math.round(x.time.wait/x.time.lead*100):'',x.hasAudit?x.time.rejections:'',x.startedAt&&x.completedAt?((x.completedAt-x.startedAt)/864e5).toFixed(1):'',x.startedAt?new Date(x.startedAt).toLocaleDateString('he-IL'):'',x.completedAt?new Date(x.completedAt).toLocaleDateString('he-IL'):''].map(q).join(','));
+  download(`Unified-Portal-AI-DLC-${stamp()}.csv`, [q(CONFIG.exportTitle),q(CONFIG.notice),'',head.map(q).join(','),...lines].join('\r\n'), 'text/csv;charset=utf-8'); announce('קובץ CSV נוצר'); };
+$('expPrint').onclick=()=>{ closePop(); const prev=new Set(app.open); visible().forEach(x=>app.open.add(x.id)); renderTable(); setTimeout(()=>{ window.print(); app.open=prev; renderTable(); },50); };
+
+/* ---------- תפריטים נפתחים ---------- */
+let openPop=null;
+function openPopup(btn,pop){ closePop(false); pop.hidden=false; btn.setAttribute('aria-expanded','true'); openPop={btn,pop}; const f=pop.querySelector('button:not([disabled])'); f&&f.focus(); }
+function closePop(ret=true){ if(!openPop) return; openPop.pop.hidden=true; openPop.btn.setAttribute('aria-expanded','false'); if(ret) openPop.btn.focus(); openPop=null; }
+[['srcBtn','srcPop'],['expBtn','expPop'],['a11yBtn','a11yPop']].forEach(([b,p])=>$(b).onclick=()=>openPop&&openPop.pop===$(p)?closePop():openPopup($(b),$(p)));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closePop());
+document.addEventListener('click',e=>{ if(openPop && !openPop.pop.contains(e.target) && !openPop.btn.contains(e.target)) closePop(false); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(RD.on) stopRead(); closePop(); } });
+$('skipLink').onclick=e=>{ e.preventDefault(); $('lines').scrollIntoView(); $('linesTbl').setAttribute('tabindex','-1'); $('linesTbl').focus(); };
+
+/* ================= נגישות ================= */
+const ZOOMS=[0.8,0.9,1,1.15,1.3,1.5];
+const TOG=[['contrast','ניגודיות גבוהה'],['solid','הפחתת שקיפות'],['gray','גווני אפור'],['links','הדגשת קישורים וכפתורים'],['font','גופן קריא'],['lines','ריווח שורות'],['still','עצירת אנימציות']];
+const A={zoom:1,on:{}}; let theme='auto'; const sysStill=matchMedia('(prefers-reduced-motion: reduce)');
+try{ const s=JSON.parse(localStorage.getItem(CONFIG.key+'-a11y')||'null'); if(s){ A.zoom=ZOOMS.includes(s.zoom)?s.zoom:1; A.on=s.on||{}; } theme=localStorage.getItem(CONFIG.key+'-theme')||'auto'; }catch(e){}
+function saveA(){ try{ localStorage.setItem(CONFIG.key+'-a11y',JSON.stringify(A)); localStorage.setItem(CONFIG.key+'-theme',theme); }catch(e){} }
+$('toggles').innerHTML=TOG.map(([k,t])=>`<button class="tgl" data-a="${k}" aria-pressed="false"><span class="tx">${t}</span><span class="st"></span><span class="sw" aria-hidden="true"></span></button>`).join('');
+function applyA(){
+  if(typeof applySkin==='function') applySkin();
+  const r=document.documentElement; r.style.setProperty('--zoom',A.zoom);
+  if(theme==='auto') delete r.dataset.theme; else r.dataset.theme=theme;
+  TOG.forEach(([k])=>r.classList.toggle('a-'+k,!!A.on[k])); if(sysStill.matches) r.classList.add('a-still');
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===theme));
+  document.querySelectorAll('[data-a]').forEach(b=>{ const on=!!A.on[b.dataset.a]||(b.dataset.a==='still'&&sysStill.matches); b.setAttribute('aria-pressed',on); b.querySelector('.st').textContent=on?'פועל':'כבוי'; });
+  $('zReset').textContent=Math.round(A.zoom*100)+'%'; $('zIn').disabled=A.zoom===1.5; $('zOut').disabled=A.zoom===0.8;
+  $('a11yDot').hidden=!(A.zoom!==1||theme!=='auto'||TOG.some(([k])=>A.on[k])||RD.on);
+}
+function zoom(d){ const i=ZOOMS.indexOf(A.zoom); A.zoom=d===0?1:ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,i+d))]; saveA(); applyA(); announce(`גודל טקסט ${Math.round(A.zoom*100)}%`); }
+$('zIn').onclick=()=>zoom(1); $('zOut').onclick=()=>zoom(-1); $('zReset').onclick=()=>zoom(0);
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ theme=b.dataset.themeSet; saveA(); applyA(); announce({auto:'ערכה אוטומטית',light:'מצב יום',dark:'מצב לילה'}[theme]); });
+$('toggles').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b) return; A.on[b.dataset.a]=!A.on[b.dataset.a]; saveA(); applyA(); announce(`${b.querySelector('.tx').textContent} ${A.on[b.dataset.a]?'הופעל':'כובה'}`); };
+$('aReset').onclick=()=>{ stopRead(true); A.zoom=1; A.on={}; theme='auto'; saveA(); applyA(); announce('הגדרות הנגישות אופסו'); };
+sysStill.addEventListener&&sysStill.addEventListener('change',applyA);
+
+/* ---------- הקראה ---------- */
+const RD={on:false,paused:false,list:[],i:0,run:0,voice:null};
+const synthOK='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function pickVoice(){ if(!synthOK) return; RD.voice=speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang))||null; }
+if(synthOK){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; } else { $('rPlay').disabled=true; $('rNote').textContent='הדפדפן הזה לא תומך בהקראה.'; }
+const READ_SEL='.pane:not([hidden]) #arState, .node:not(.off), .adm-card h3, .pane:not([hidden]) #exHead, .ex-tile, .ex-item, #exUnits tbody tr, .pane:not([hidden]) .where-head, .pane:not([hidden]) #whereNote, .grow .g-name, .wtbl tbody tr, .wp-row, #bigNums, #attn, #asof, .station .st-head, .stat, #linesH, .lines tbody tr.row, .pcard, .stg, #footer span';
+function targets(){ const all=[...document.querySelectorAll(READ_SEL)].filter(el=>el.getClientRects().length); const s=new Set(all); return all.filter(el=>{ let p=el.parentElement; while(p){ if(s.has(p)) return false; p=p.parentElement; } return true; }); }
+function textOf(el){
+  if(el.matches('tr.row')){ return [el.querySelector('.pname').innerText, ...[...el.querySelectorAll('.cell')].map(c=>c.getAttribute('aria-label'))].join('. '); }
+  return (el.getAttribute('aria-label')||el.innerText||'').replace(/\s+/g,' ').trim();
+}
+function mark(el){ document.querySelectorAll('.a-reading').forEach(x=>x.classList.remove('a-reading')); el&&el.classList.add('a-reading'); }
+function speakNext(run){
+  if(!RD.on||run!==RD.run) return;
+  while(RD.i<RD.list.length && !textOf(RD.list[RD.i])) RD.i++;
+  if(RD.i>=RD.list.length){ stopRead(true); announce('ההקראה הסתיימה'); return; }
+  const el=RD.list[RD.i]; mark(el); el.scrollIntoView({block:'center',behavior:document.documentElement.classList.contains('a-still')?'auto':'smooth'});
+  const u=new SpeechSynthesisUtterance(textOf(el)); u.lang='he-IL'; if(RD.voice) u.voice=RD.voice;
+  u.onend=()=>{ if(run!==RD.run) return; RD.i++; speakNext(run); };
+  u.onerror=ev=>{ if(run!==RD.run||ev.error==='interrupted'||ev.error==='canceled') return; RD.i++; speakNext(run); };
+  speechSynthesis.speak(u);
+}
+function startRead(){ if(!synthOK) return; RD.run++; speechSynthesis.cancel(); RD.list=targets(); RD.i=0; RD.on=true; RD.paused=false; $('rNote').textContent=RD.voice?'':'לא נמצא קול עברי. ההקראה בקול ברירת המחדל.'; uiRead(); const r=RD.run; setTimeout(()=>speakNext(r),60); }
+function stopRead(silent){ if(!synthOK) return; const was=RD.on; RD.run++; RD.on=false; RD.paused=false; speechSynthesis.cancel(); mark(null); uiRead(); if(was&&!silent) announce('ההקראה נעצרה'); }
+function uiRead(){ $('rPlay').setAttribute('aria-pressed',RD.on); $('rPlay').textContent=RD.on?'▶ מקריא…':'▶ הקראה'; $('rPause').disabled=!RD.on; $('rPause').textContent=RD.paused?'המשך':'השהיה'; $('rStop').disabled=!RD.on; $('stopReadTop').hidden=!RD.on; applyA(); }
+$('rPlay').onclick=()=>{ closePop(false); startRead(); };
+$('rPause').onclick=()=>{ if(!RD.on) return; if(RD.paused){ speechSynthesis.resume(); RD.paused=false; } else { speechSynthesis.pause(); RD.paused=true; } uiRead(); };
+$('rStop').onclick=()=>stopRead(); $('stopReadTop').onclick=()=>stopRead();
+
+/* ================= הפעלה ================= */
+/* ================= תצוגות מאוחדות ================= */
+const VIEW_KEY=CONFIG.key+'-view';
+app.view=(()=>{ try{ const v=localStorage.getItem(VIEW_KEY); return ['line','time','where','exec','arch','admin'].includes(v)?v:'line'; }catch(e){ return 'line'; } })();
+app.sel=null;
+function setView(v, focus){
+  app.view=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
+  document.querySelectorAll('.views [role=tab]').forEach(b=>{ const on=b.dataset.view===v; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); });
+  ['line','time','where','exec','arch','admin'].forEach(k=>{ $('pane-'+k).hidden = k!==v; });
+}
+document.querySelector('.views').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b){ setView(b.dataset.view); announce(b.querySelector('.vt').textContent); } });
+document.querySelector('.views').addEventListener('keydown',e=>{
+  const tabs=[...document.querySelectorAll('.views [role=tab]:not([hidden])')], i=tabs.findIndex(t=>t.dataset.view===app.view);
+  const d={ArrowLeft:1,ArrowRight:-1,Home:-99,End:99}[e.key]; if(d==null) return; e.preventDefault();
+  const n = d===-99?0 : d===99?tabs.length-1 : (i+d+tabs.length)%tabs.length; setView(tabs[n].dataset.view,true);
+});
+$('sharedFilters').insertAdjacentHTML('beforeend','<span class="f-lbl" id="fLbl">מה להציג, בכל התצוגות:</span>'); $('sharedFilters').appendChild(document.querySelector('.filters')); document.querySelector('.filters').setAttribute('aria-labelledby','fLbl');
+
+const _renderTable=renderTable;
+renderTable=function(){ _renderTable(); renderTime(); renderWhere(); renderExec(); if(typeof renderArch==='function') renderArch(); };
+
+/* ---------- ציר זמן ---------- */
+function renderTime(){
+  const rows=visible().filter(x=>x.startedAt);
+  $('gLegend').innerHTML = PHASES.map((P,i)=>`<span><i style="background:var(--p${i});box-shadow:inset 0 0 0 1px var(--p${i}i)"></i>${P.he}</span>`).join('') + '<span><i style="background:repeating-linear-gradient(45deg,var(--wait-soft) 0 4px,var(--wait) 4px 6px)"></i>מחכה לאישור</span><span><i style="background:var(--wait);width:2px"></i>עכשיו</span>';
+  if(!rows.length){ $('gantt').innerHTML='<div class="empty">אין פרויקטים עם תאריך התחלה שמתאימים לסינון.</div>'; return; }
+  const DAY=864e5, t0=Math.floor(Math.min(...rows.map(x=>x.startedAt))/DAY)*DAY, t1=app.now+DAY*0.5, span=t1-t0;
+  const pct=t=>Math.max(0,Math.min(100,(t-t0)/span*100));
+  const days=span/DAY, step = days>120?14:days>60?7:days>25?3:1;
+  const ticks=[]; for(let t=t0; t<=t1; t+=step*DAY) ticks.push(t);
+  const tickHtml=ticks.map(t=>`<span class="g-tick" style="left:${pct(t)}%"></span>`).join('');
+  const today=`<span class="g-today" style="left:${pct(app.now)}%"></span>`;
+  const axis=`<div class="g-row g-axis" aria-hidden="true"><div class="g-name">תאריך</div><div class="g-track">${tickHtml}${ticks.filter(t=>pct(t)>3&&pct(t)<97).map(t=>`<span class="g-lbl" style="left:${pct(t)}%">${new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</span>`).join('')}${today}</div></div>`;
+  $('gantt').innerHTML = `<div class="g-grid">${axis}${rows.map(x=>{
+    const end=x.completedAt||app.now;
+    const segs=x.phases.filter(ph=>ph.start && ph.kind!=='skip').map(ph=>{ const e=ph.end||(ph.kind==='done'?ph.start:end); return `<span class="g-seg p${ph.i}" style="left:${pct(ph.start)}%;width:${Math.max(.4,pct(e)-pct(ph.start))}%"></span>`; }).join('');
+    const w = x.waiting && x.waiting.openAt ? `<span class="g-wait" style="left:${pct(x.waiting.openAt)}%;width:${Math.max(.6,pct(app.now)-pct(x.waiting.openAt))}%"></span>` : '';
+    const fin = !x.running ? `<span class="g-end" style="left:calc(${pct(end)}% + 4px)">✓</span>` : '';
+    const where = !x.running?`יצא מהפס ב-${new Date(end).toLocaleDateString('he-IL')}` : x.waiting?`מחכה לאישור${x.waitingKnown?' '+fmtDur(x.openWait):''}` : (x.cur>=0?PHASES[x.cur].he:'');
+    const label=`${x.title}: התחיל ב-${new Date(x.startedAt).toLocaleDateString('he-IL')}, ${fmtDur(end-x.startedAt)} על הפס. ${where}. ${x.phases.filter(ph=>ph.start&&ph.kind!=='skip').map(ph=>`${PHASES[ph.i].he} ${fmtDur((ph.end||end)-ph.start)}`).join(', ')}`;
+    return `<div class="g-row grow"><button class="g-name" data-jump="${esc(x.id)}" aria-label="${esc(label)}. פתיחת 33 השלבים"><b><bdi>${esc(x.title)}</bdi></b><span>${esc(where)}</span></button><div class="g-track" title="${esc(label)}" aria-hidden="true">${tickHtml}${segs}${w}${fin}${today}</div></div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- איפה הזמן הולך ---------- */
+function renderWhere(){
+  const all=visible(), rows=all.filter(x=>x.hasAudit && x.time.lead);
+  const skipped=all.length-rows.length;
+  if(!rows.length){ $('whereHead').textContent='אין עדיין נתוני זמן להצגה.'; $('whereNote').textContent='מדדי הזמן מחושבים מתיקיית audit. טענו תיקייה שיש בה audit, או חזרו לנתוני הדוגמה.'; ['whereStats','wTbl','wPhase','wLog'].forEach(id=>$(id).innerHTML=''); return; }
+  const T=rows.reduce((a,x)=>({agent:a.agent+x.time.agent,wait:a.wait+x.time.wait,lead:a.lead+x.time.lead,gates:a.gates+x.time.gates,rej:a.rej+x.time.rejections}),{agent:0,wait:0,lead:0,gates:0,rej:0});
+  const wp=Math.round(T.wait/T.lead*100), ap=Math.round(T.agent/T.lead*100);
+  $('whereHead').innerHTML = `ההמתנה לאישור אנושי היא <strong>${wp}%</strong> מזמן המחזור, ועבודת הסוכנים <strong>${ap}%</strong>. ${T.wait>T.agent?'צוואר הבקבוק הוא השער האנושי, לא הסוכן.':'צוואר הבקבוק הוא עבודת הסוכן, לא השער האנושי.'}`;
+  $('whereNote').textContent = `מחושב על ${rows.length} פרויקטים${skipped?`. ${skipped} פרויקטים בלי audit לא נכללו`:''}. המדדים אינדיקטיביים: הזמן נמדד לפי השעון, כולל לילות וסופי שבוע.`;
+  $('whereStats').innerHTML = [
+    [fmtDur(T.agent),'עבודת סוכנים',''],[fmtDur(T.wait),'המתנה לאישור אנושי','warn'],
+    [T.gates?fmtDur(T.wait/T.gates):'—','המתנה ממוצעת לשער',''],[`${T.rej} מתוך ${T.gates}`,'שערים שנדחו','']
+  ].map(([v,k,c])=>`<div class="stat"><div class="v ${c}">${v}</div><div class="k">${k}</div></div>`).join('');
+  const sorted=rows.slice().sort((a,b)=>b.time.wait/b.time.lead-a.time.wait/a.time.lead);
+  $('wTbl').innerHTML = `<table><caption class="sr-only">חלוקת זמן המחזור לפי פרויקט</caption><thead><tr><th scope="col">פרויקט</th><th scope="col">חלוקת הזמן</th><th scope="col">עבודת סוכן</th><th scope="col">המתנה לאישור</th><th scope="col">% המתנה</th><th scope="col">שערים</th><th scope="col">דחיות</th><th scope="col">זמן מחזור</th></tr></thead><tbody>${sorted.map(x=>{
+    const a=x.time.agent/x.time.lead*100, w=x.time.wait/x.time.lead*100;
+    return `<tr class="${app.sel===x.id?'sel':''}"><td><button class="rowbtn" data-sel="${esc(x.id)}" aria-pressed="${app.sel===x.id}"><bdi>${esc(x.title)}</bdi></button> ${statusPill(x)}</td>
+      <td><div class="split" role="img" aria-label="${Math.round(a)}% עבודת סוכן, ${Math.round(w)}% המתנה לאישור"><i class="ag" style="width:${a}%"></i><i class="wt" style="width:${w}%"></i></div></td>
+      <td>${fmtDur(x.time.agent)}</td><td>${fmtDur(x.time.wait)}</td><td><b style="color:${w>=50?'var(--wait)':'inherit'}">${Math.round(w)}%</b></td><td>${x.time.gates}</td><td>${x.time.rejections}</td><td>${fmtDur(x.time.lead)}</td></tr>`; }).join('')}</tbody></table>`;
+  // לפי פאזה
+  const ph=PHASES.map(()=>({w:0,n:0}));
+  rows.forEach(x=>x.segs.filter(g=>g.kind==='wait').forEach(g=>{ const d=STAGE_BY[g.stage]; if(d){ ph[d.p].w+=g.end-g.start; ph[d.p].n++; } }));
+  const avg=ph.map(o=>o.n?o.w/o.n:0), mx=Math.max(...avg)||1;
+  $('wPhase').innerHTML = PHASES.map((P,i)=>ph[i].n?`<div class="wp-row" aria-label="${P.he}: המתנה ממוצעת ${fmtDur(avg[i])} לשער, ${ph[i].n} שערים"><span>${P.he}</span><span class="wp-bar" aria-hidden="true"><i style="width:${avg[i]/mx*100}%"></i></span><span class="wp-v" aria-hidden="true"><b>${fmtDur(avg[i])}</b> לשער · ${ph[i].n} שערים</span></div>`:'').join('') || '<div class="log-empty">אין שערים שנפתחו.</div>';
+  // יומן אירועים
+  const x=rows.find(r=>r.id===app.sel);
+  if(!x){ $('wLogSub').textContent='מתוך תיקיית audit של הפרויקט.'; $('wLog').innerHTML='<div class="log-empty">בחרו פרויקט בטבלה שלמעלה כדי לראות את יומן האירועים שלו.</div>'; return; }
+  $('wLogSub').innerHTML=`<bdi>${esc(x.title)}</bdi> · ${x.segs.length} אירועים, מתוך תיקיית audit.`;
+  $('wLog').innerHTML = `<div class="wtbl"><table><caption class="sr-only">יומן האירועים של ${esc(x.title)}</caption><thead><tr><th scope="col">שלב</th><th scope="col">מה קרה</th><th scope="col">התחלה</th><th scope="col">סיום</th><th scope="col">משך</th><th scope="col">תוצאה</th></tr></thead><tbody>${x.segs.map(g=>{
+    const d=STAGE_BY[g.stage]; const res = g.kind==='agent' ? (g.open?'<span class="res-wait">בעבודה</span>':'—') : g.result==='approved'?'<span class="res-ok">אושר</span>':g.result==='rejected'?'<span class="res-no">נדחה</span>':'<span class="res-wait">ממתין</span>';
+    return `<tr><td><bdi>${d?d.num+' '+esc(d.name):esc(g.stage)}</bdi></td><td>${g.kind==='agent'?'עבודת סוכן':'המתנה לאישור אנושי'}</td><td>${fmtDate(g.start)}</td><td>${g.open?'עכשיו':fmtDate(g.end)}</td><td>${fmtDur(g.end-g.start)}</td><td>${res}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+/* ---------- תמונת הנהלה ---------- */
+const EX_KEY=CONFIG.key+'-exec';
+const EX_DEF={agentHour:60, delayDay:4000, slaHours:48,
+  waitPct:40, rejectPct:10, slowGateHours:24, smoothGates:3,   // ספי התובנות
+  base:{feature:60, enterprise:90, mvp:45, classic:50, infra:30, express:20, bugfix:7, refactor:20, 'security-patch':5, poc:10, workshop:10}};
+let EX=(()=>{ try{ const s=JSON.parse(localStorage.getItem(EX_KEY)||'null'); return s?{...EX_DEF,...s,base:{...EX_DEF.base,...(s.base||{})}}:structuredClone(EX_DEF); }catch(e){ return structuredClone(EX_DEF); } })();
+function saveEX(){ if(app.server&&app.server.on) return; try{ localStorage.setItem(EX_KEY,JSON.stringify(EX)); }catch(e){} }
+const ils=n=>n==null||!isFinite(n)?'—':'₪'+Math.round(n).toLocaleString('he-IL');
+const days=n=>n==null||!isFinite(n)?'—':(Math.abs(n)>=10?Math.round(n):Math.round(n*10)/10).toLocaleString('he-IL')+' ימים';
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function t2m(x){ return x.startedAt&&x.completedAt?(x.completedAt-x.startedAt)/864e5:null; }
+function forecast(x){ if(!x.running||!x.startedAt||!x.progress.planned||!x.progress.done) return null; const el=(app.now-x.startedAt)/864e5; return el/(x.progress.done/x.progress.planned); }
+function baseOf(x){ const v=EX.base[String(x.scope||'').toLowerCase()]; return v>0?v:null; }
+
+function renderExecInputs(){
+  const f=(id,lbl,val,unit)=>`<label>${lbl}<input type="number" min="0" step="any" data-ex="${id}" value="${val}" aria-label="${lbl} (${unit})"></label>`;
+  $('exInputs').innerHTML = f('agentHour','עלות שעת עבודה של סוכן AI (₪)',EX.agentHour,'שקלים')
+    + f('delayDay','עלות יום עיכוב בהגעה לייצור (₪)',EX.delayDay,'שקלים')
+    + f('slaHours','יעד זמן לאישור בשער (שעות)',EX.slaHours,'שעות')
+    + `<div class="ex-sub">ספי התובנות ב"מה מעכב" וב"מה כבר עובד"</div>`
+    + f('waitPct','להתריע כשההמתנה לאישור היא לפחות (% מזמן המחזור)',EX.waitPct,'אחוזים')
+    + f('rejectPct','להתריע כשהשערים שנדחו הם לפחות (%)',EX.rejectPct,'אחוזים')
+    + f('slowGateHours','להתריע על פאזה איטית כשהשער הממוצע בה לפחות (שעות)',EX.slowGateHours,'שעות')
+    + f('smoothGates','"בלי דחיות" – מינימום שערים שעברו (מספר)',EX.smoothGates,'שערים')
+    + `<div class="ex-sub">T2M לפני AI-DLC, לפי סוג פרויקט</div>`
+    + Object.keys(EX_DEF.base).map(k=>f('base.'+k,`T2M לפני AI-DLC: ${k} (ימים)`,EX.base[k],'ימים')).join('');
+}
+document.addEventListener('change',e=>{ const i=e.target.closest('[data-ex]'); if(!i) return; const v=Math.max(0,parseFloat(i.value)||0); const k=i.dataset.ex;
+  const before=k.startsWith('base.')?EX.base[k.slice(5)]:EX[k];
+  if(k.startsWith('base.')) EX.base[k.slice(5)]=v; else EX[k]=v; renderExec(); if(typeof logHist==='function'&&!(app.server&&app.server.on)) logHist('exec',{[k]:before},{[k]:v});
+  if(app.server&&app.server.on){ $('admSave').disabled=false; $('admMsg').textContent='יש שינויים שלא נשמרו'; } else { saveEX(); announce('החישוב עודכן'); } });
+
+function renderExec(){
+  if(!$('exInputs').children.length) renderExecInputs();
+  const rows=visible(), run=rows.filter(x=>x.running), done=rows.filter(x=>!x.running&&t2m(x)!=null);
+  const timed=rows.filter(x=>x.hasAudit&&x.time.lead);
+  const avgT=mean(done.map(t2m)), avgF=mean(run.map(forecast).filter(v=>v!=null));
+  const withBase=done.filter(baseOf), saved=withBase.reduce((a,x)=>a+(baseOf(x)-t2m(x)),0);
+  const avgBase=mean(withBase.map(baseOf)), pct=avgBase&&withBase.length?Math.round(mean(withBase.map(x=>(baseOf(x)-t2m(x))/baseOf(x)))*100):null;
+  const agentH=timed.reduce((a,x)=>a+x.time.agent/36e5,0), waitD=timed.reduce((a,x)=>a+x.time.wait/864e5,0), leadSum=timed.reduce((a,x)=>a+x.time.lead,0);
+  const waitPct=leadSum?Math.round(timed.reduce((a,x)=>a+x.time.wait,0)/leadSum*100):null;
+  const actual=(typeof actualCost==='function')?actualCost(null):null;
+  const aiCost=actual??agentH*EX.agentHour, delayCost=waitD*EX.delayDay, value=saved*EX.delayDay;
+
+  $('exHead').innerHTML = done.length
+    ? `זמן ממוצע מרעיון לייצור: <strong>${days(avgT)}</strong>${pct!=null?`, <strong>${pct}% ${pct>=0?'פחות':'יותר'}</strong> מלפני AI-DLC`:''}. ${waitPct!=null&&waitPct>=EX.waitPct?`העיכוב העיקרי הוא המתנה לאישורים: <strong>${waitPct}%</strong> מהזמן.`:''}`
+    : `עוד אין פרויקטים שהגיעו לייצור בטווח המוצג. ${avgF!=null?`הצפי הממוצע לפרויקטים הפעילים: <strong>${days(avgF)}</strong>.`:''}`;
+  $('exNote').textContent = `${rows.length} פרויקטים בטווח המוצג: ${run.length} על הפס, ${done.length} הגיעו לייצור. סכומי הכסף הם הערכה לפי ההנחות בתחתית העמוד.`;
+
+  const tiles=[
+    [days(avgT),'T2M ממוצע','מרעיון לייצור, פרויקטים שהסתיימו',''],
+    [pct==null?'—':`${pct>0?'−':'+'}${Math.abs(pct)}%`, 'שינוי מול לפני AI-DLC', withBase.length?`${withBase.length} פרויקטים מול בסיס של ${days(avgBase)}`:'אין עדיין בסיס להשוואה', pct>0?'good':pct<0?'bad':''],
+    [days(saved),'ימים שנחסכו עד ייצור', `ערך משוער ${ils(value)}`, saved>0?'good':''],
+    [ils(aiCost), actual!=null?'עלות סוכנים בפועל':'עלות עבודת סוכנים', actual!=null?`יובא: ${(COSTS.rows||[]).length} שורות${COSTS.source?' · '+esc(COSTS.source):''}`:`${Math.round(agentH).toLocaleString('he-IL')} שעות סוכן`,''],
+    [ils(delayCost),'עלות ההמתנה לאישורים',`${days(waitD)} המתנה מצטברת`, delayCost>aiCost?'bad':''],
+  ];
+  $('exTiles').innerHTML = tiles.map(([v,k,sub,c])=>`<div class="ex-tile ${c}"><div class="v">${v}</div><div class="k">${k}${/₪|נחסכו/.test(v+k)&&!/בפועל/.test(k)?'<span class="est">הערכה</span>':''}</div><div class="s">${sub}</div></div>`).join('');
+
+  // מה מעכב
+  const P=[];
+  const stalled=run.filter(x=>x.waitingKnown&&x.openWait>EX.slaHours*36e5).sort((a,b)=>b.openWait-a.openWait);
+  if(stalled.length) P.push({t:`${stalled.length===1?'פרויקט אחד מחכה':stalled.length+' פרויקטים מחכים'} לאישור יותר מ-${EX.slaHours} שעות`, d:`הארוך ביותר: ${esc(stalled[0].title)}, ${fmtDur(stalled[0].openWait)} בשלב ${stalled[0].waiting.def.num} ${esc(stalled[0].waiting.def.name)}. מאשר/ת: ${esc(stalled[0].approver)}.`, a:'לקבוע יעד זמן לכל שער ולמנות מאשר/ת חלופי/ת לכל פרויקט.', j:stalled[0].id});
+  if(waitPct!=null&&waitPct>=EX.waitPct) P.push({t:`ההמתנה לאישור היא ${waitPct}% מזמן המחזור`, d:`הסוכנים עבדו ${Math.round(agentH).toLocaleString('he-IL')} שעות, והפרויקטים חיכו ${days(waitD)} לאדם.`, a:'לאחד שערים קטנים, ולתת אוטונומיה בבנייה אחרי שלד מאושר.'});
+  const ph=PHASES.map(()=>({w:0,n:0})); timed.forEach(x=>x.segs.filter(g=>g.kind==='wait').forEach(g=>{ const d=STAGE_BY[g.stage]; if(d){ ph[d.p].w+=g.end-g.start; ph[d.p].n++; } }));
+  const worst=ph.map((o,i)=>({i,avg:o.n?o.w/o.n:0})).sort((a,b)=>b.avg-a.avg)[0];
+  if(worst&&worst.avg>0&&worst.avg>=EX.slowGateHours*36e5) P.push({t:`השערים בפאזת ${PHASES[worst.i].he} איטיים במיוחד`, d:`בממוצע ${fmtDur(worst.avg)} לכל שער, מעל הסף של ${EX.slowGateHours} שעות.`, a:`לבדוק מי מאשר בפאזה הזו, והאם הוא זמין מספיק.`});
+  const rej=timed.reduce((a,x)=>a+x.time.rejections,0), gates=timed.reduce((a,x)=>a+x.time.gates,0);
+  if(gates&&rej/gates>=EX.rejectPct/100) P.push({t:`${Math.round(rej/gates*100)}% מהשערים נדחו`, d:`${rej} דחיות מתוך ${gates} שערים. כל דחייה מחזירה את השלב לסוכן.`, a:'להוסיף ל-Playbook את הסיבות החוזרות לדחייה, כדי שהסוכנים ילמדו אותן.'});
+  $('exProb').innerHTML = P.length? P.slice(0,4).map(x=>`<div class="ex-item"><b>${x.t}${x.j?`<button data-jump="${esc(x.j)}">לפרויקט</button>`:''}</b><p>${x.d}</p><div class="act">${x.a}</div></div>`).join('') : '<div class="ex-item"><b>אין כרגע עיכובים חריגים</b><p>כל השערים בתוך היעד.</p></div>';
+
+  // מתי חושב, ומאיזה נתונים
+  { const t=d=>new Date(d).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    const ex=EX.updatedAt?` · ההנחות והספים עודכנו ב-${fmtDate(Date.parse(EX.updatedAt))}`:'';
+    $('exUpd').textContent = app.source==='sample' ? 'נתוני דוגמה: התובנות מחושבות מהנתונים המוצגים, ולא מתעדכנות מעצמן.'
+      : app.offline ? `לא מקוון: התובנות מחושבות מהנתונים שנשמרו במכשיר ב-${fmtDate(app.asOf)}, ויתעדכנו כשהשרת יחזור.`
+      : `התובנות חושבו ב-${t(Date.now())}, מנתונים שנקראו ב-${t(app.asOf)}. ${app.source==='folder'?'נטען פעם אחת מהתיקייה':'מתעדכן כל דקה'}${ex}.`; }
+
+  // מה כבר עובד
+  const B=[];
+  if(done.length) B.push({t:`${done.length===1?'פרויקט אחד הגיע':done.length+' פרויקטים הגיעו'} לייצור`, d:done.map(x=>`${esc(x.title)} (${days(t2m(x))})`).join(' · ')});
+  if(saved>0) B.push({t:`${days(saved)} נחסכו עד ייצור`, d:`ערך משוער ${ils(value)}, לפי עלות יום עיכוב של ${ils(EX.delayDay)}.`});
+  const auto=rows.filter(x=>/auto/i.test(x.autonomy||'')).length;
+  if(auto) B.push({t:`${auto===1?'פרויקט אחד':auto+' פרויקטים'} בבנייה אוטונומית`, d:'אחרי שלד מאושר, הסוכנים ממשיכים בלי לעצור בכל שלב. זה סימן לרמה 4.'});
+  const smooth=timed.filter(x=>x.time.rejections===0&&x.time.gates>=Math.max(1,EX.smoothGates)).length;
+  if(smooth) B.push({t:`${smooth===1?'פרויקט אחד עבר':smooth+' פרויקטים עברו'} את כל השערים בלי דחייה`, d:'הסוכנים הבינו את הדרישות מהפעם הראשונה.'});
+  if(aiCost>0&&value>0) B.push({t:`כל שקל לסוכנים החזיר כ-${(value/aiCost).toFixed(1)} שקלים`, d:'יחס בין ערך הימים שנחסכו לעלות עבודת הסוכנים. הערכה.'});
+  $('exBen').innerHTML = B.length? B.map(x=>`<div class="ex-item"><b>${x.t}</b><p>${x.d}</p></div>`).join('') : '<div class="ex-item"><b>עוד אין מספיק נתונים</b><p>התועלות יופיעו כשפרויקטים יגיעו לייצור.</p></div>';
+
+  // לפי יחידה
+  const units=[...new Set(rows.map(x=>x.unit))].sort();
+  $('exAssumeSum').innerHTML = `הנחות החישוב: שעת סוכן ${ils(EX.agentHour)}, יום עיכוב ${ils(EX.delayDay)}, יעד לשער ${EX.slaHours} שעות. ${EX.updatedBy?`עודכנו על ידי ${esc(EX.updatedBy)} ב-${fmtDate(Date.parse(EX.updatedAt))}.`:''} ${(app.server&&app.server.on&&!app.server.isAdmin)?'רק מנהלי ה-CoE או משתמשים מורשים, אחרי הזדהות ב-Entra ID, יכולים לשנות אותן.':'<button class="linkbtn" data-goview="admin">עריכה במסך הניהול</button>'}`;
+  $('exUnits').innerHTML = `<table><caption class="sr-only">סיכום לפי יחידה</caption><thead><tr><th scope="col">יחידה</th><th scope="col">על הפס</th><th scope="col">הגיעו לייצור</th><th scope="col">T2M ממוצע</th><th scope="col">צפי לפעילים</th><th scope="col">% המתנה</th><th scope="col">עלות סוכנים</th><th scope="col">עלות המתנה</th></tr></thead><tbody>${units.map(u=>{
+    const r=rows.filter(x=>x.unit===u), d=r.filter(x=>!x.running&&t2m(x)!=null), tm=r.filter(x=>x.hasAudit&&x.time.lead), L=tm.reduce((a,x)=>a+x.time.lead,0);
+    const wp=L?Math.round(tm.reduce((a,x)=>a+x.time.wait,0)/L*100):null;
+    return `<tr><td><b>${esc(u)}</b></td><td>${r.filter(x=>x.running).length}</td><td>${d.length}</td><td>${days(mean(d.map(t2m)))}</td><td>${days(mean(r.map(forecast).filter(v=>v!=null)))}</td><td>${wp==null?'—':`<b style="color:${wp>=50?'var(--wait)':'inherit'}">${wp}%</b>`}</td><td>${ils((typeof actualCost==='function'&&actualCost(u)!=null)?actualCost(u):tm.reduce((a,x)=>a+x.time.agent/36e5,0)*EX.agentHour)}</td><td>${ils(tm.reduce((a,x)=>a+x.time.wait/864e5,0)*EX.delayDay)}</td></tr>`; }).join('')}</tbody></table>`;
+}
+$('exReset').onclick=()=>{ EX=structuredClone(EX_DEF); saveEX(); renderExecInputs(); renderExec(); if(app.server&&app.server.on){ $('admSave').disabled=false; $('admMsg').textContent='יש שינויים שלא נשמרו'; } announce('ההנחות הוחזרו לברירת המחדל'); };
+if(location.hash==='#exec') app.view='exec';
+
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-sel]'); if(!b) return; app.sel = app.sel===b.dataset.sel?null:b.dataset.sel; renderWhere(); const nb=document.querySelector(`[data-sel="${CSS.escape(b.dataset.sel)}"]`); nb&&nb.focus(); if(app.sel){ announce('יומן האירועים מוצג'); } });
+setView(app.view);
+
+/* ================= שרת: משתמש, הגדרות, ניהול ================= */
+app.server={on:false, reachable:false, isAdmin:false, user:null, health:null, healthAt:null, prevSync:null};
+const API=()=>CONFIG.syncApi||'api/';
+async function apiJson(path, opt){ const r=await fetch(API()+path,{credentials:'include',cache:'no-store',headers:{Accept:'application/json','Content-Type':'application/json','X-Aidlc-Client':'1'},...(opt||{})}); if(r.status===204) return null; if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+async function serverConnected(){
+  const first=!app.server.on; app.server.on=true; app.server.reachable=true;
+  if(first){
+    try{ const me=await apiJson('me'); app.server.me=me; app.server.user=me.user; app.server.isAdmin=!!me.isAdmin; }catch(e){}
+    try{ const st=await apiJson('settings/exec'); if(st){ EX={...EX_DEF,...st,base:{...EX_DEF.base,...(st.base||{})}}; } }catch(e){}
+    $('exInputs').innerHTML=''; pollHealth(); setInterval(pollHealth, 10000);
+  }
+  applyRole(); render();
+}
+function applyRole(){
+  const srv=app.server.on, adm=app.server.isAdmin, me=app.server.me||{};
+  $('tab-admin').hidden = srv ? !adm : false;          // בהדגמה – פתוח; בשרת – רק למשתמשים מורשים אחרי הזדהות
+  if($('tab-admin').hidden && app.view==='admin') setView('line');
+  const chip=$('authChip');
+  if(srv && me.mode){
+    chip.hidden=false;
+    const back=encodeURIComponent(location.pathname+location.hash);
+    chip.innerHTML = me.isAuthenticated
+      ? `<span>${esc(me.user||'')}${adm?' · מורשה':''}</span>${me.logoutUrl?`<a href="${esc(me.logoutUrl)}">התנתקות</a>`:''}`
+      : `<span>צפייה כאורח</span><a class="login" href="${esc(me.loginUrl||'login')}?returnUrl=${back}">התחברות${me.mode==='EntraId'?' עם Entra ID':''}</a>`;
+  } else chip.hidden=true;
+  $('admAMode').textContent = srv
+    ? `נשמר בשרת (${app.server.health?app.server.health.storage:'JSON / Mongo'}) ומשפיע על כל מי שצופה בפורטל. מחובר/ת כ-${app.server.user||'—'}.`
+    : 'מצב הדגמה: נשמר רק בדפדפן הזה. כשהפורטל מחובר לשרת, רק מנהלי ה-CoE או משתמשים מורשים, אחרי הזדהות לפורטל ב-Entra ID, יכולים לשנות, והשמירה היא לשרת.';
+  $('admSave').hidden = !srv; $('admSync').hidden = !srv;
+}
+$('admSave').onclick=async()=>{
+  $('admSave').disabled=true; $('admMsg').textContent='שומר…';
+  try{ const {updatedAt,updatedBy,...body}=EX; const saved=await apiJson('admin/settings/exec',{method:'PUT',body:JSON.stringify(body)}); EX={...EX,...saved}; $('admMsg').textContent=`נשמר בשרת ב-${fmtDate(Date.parse(saved.updatedAt))}`; renderExec(); announce('ההנחות נשמרו'); }
+  catch(e){ $('admSave').disabled=false; $('admMsg').textContent = /403/.test(e.message)?'אין הרשאה: רק חברי קבוצת ה-CoE יכולים לשמור.':'השמירה נכשלה: '+e.message; }
+};
+$('admResync').onclick=async()=>{ $('admSyncMsg').textContent='נשלח…'; try{ await apiJson('admin/resync',{method:'POST'}); $('admSyncMsg').textContent='הסנכרון התחיל. הארכיטקטורה תראה את ההתקדמות.'; }catch(e){ $('admSyncMsg').textContent='נכשל: '+e.message; } };
+async function loadLog(){
+  if(!app.server.on||!app.server.isAdmin) return;
+  try{ const log=await apiJson('admin/sync-log?take=20');
+    $('admLog').innerHTML=`<table><caption class="sr-only">יומן סנכרון</caption><thead><tr><th scope="col">מתי</th><th scope="col">טריגר</th><th scope="col">ריפו</th><th scope="col">intents</th><th scope="col">קבצים שהורדו</th><th scope="col">שגיאות</th></tr></thead><tbody>${(log||[]).map(l=>`<tr><td>${fmtDate(Date.parse(l.at))}</td><td>${esc(l.trigger)}</td><td dir="ltr">${esc(l.repoKey)}</td><td>${l.intentsUpdated}</td><td>${l.filesFetched}</td><td>${l.errors&&l.errors.length?`<span class="res-no">${esc(l.errors[0])}</span>`:'—'}</td></tr>`).join('')}</tbody></table>`;
+  }catch(e){}
+}
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-goview]'); if(g){ setView(g.dataset.goview,true); if(g.dataset.goview==='admin') loadLog(); } });
+document.querySelector('.views').addEventListener('click',e=>{ if(e.target.closest('[data-view="admin"]')) loadLog(); });
+
+/* ================= ארכיטקטורה חיה ================= */
+const ARCH=[
+  {k:'dev', n:'פיתוח', d:'מי מייצר את המידע', nodes:[
+    {id:'devs', t:'צוותי הפיתוח', s:'Kiro / Claude Code + AI-DLC'},
+    {id:'files', t:'קובצי AI-DLC', s:'aidlc-state.md ו-audit/'}]},
+  {k:'git', n:'מקור האמת', d:'Azure DevOps Server', nodes:[
+    {id:'azdo', t:'Azure DevOps Server', s:'Git, ענף ראשי'},
+    {id:'webhook', t:'Service Hook', s:'Code pushed → webhook'}]},
+  {k:'sync', n:'שרת הסנכרון', d:'ASP.NET Core על IIS', nodes:[
+    {id:'api', t:'Web API', s:'webhook, /api'},
+    {id:'queue', t:'תור עיבוד', s:'בקשות שממתינות'},
+    {id:'worker', t:'סנכרון ריפו', s:'קריאה ממוקדת של שינויים'},
+    {id:'parser', t:'פירוק', s:'state + audit → intent'}]},
+  {k:'data', n:'אחסון', d:'פרמטר אחד: Json / Mongo', nodes:[
+    {id:'storage', t:'אחסון', s:''}]},
+  {k:'view', n:'הצגה', d:'מי צורך את המידע', nodes:[
+    {id:'readapi', t:'API לפורטל', s:'portal-data, files, settings'},
+    {id:'portal', t:'הפורטל', s:'5 תצוגות'},
+    {id:'execs', t:'הנהלה', s:'תמונת הנהלה'}]}
+];
+const FLOW=['devs','files','azdo','webhook','api','queue','worker','parser','storage','readapi','portal','execs'];
+const SIM={fail:{}, lastSync:null, pushAt:null};
+function ago(t){ if(!t) return ''; const m=Math.round((Date.now()-t)/60000); return m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} ש׳`:`לפני ${Math.round(m/1440)} י׳`; }
+function compStates(){
+  const repos=new Set(app.intents.map(x=>x.repo)).size, n=app.intents.length;
+  const base={devs:{st:'ok',m:`${n} intents ב-${repos} ריפו`}, files:{st:n?'ok':'idle',m:n?`${app.intents.filter(x=>x.hasAudit).length} עם audit`:'לא נמצאו קבצים'}, portal:{st:'ok',m:`מוצג עכשיו · ${PHASES.length} פאזות`}, execs:{st:'ok',m:'זמין, #exec'}};
+  if(app.server.on){
+    const h=app.server.health, c=(h&&h.components)||{};
+    const map=k=>{ const x=c[k]; if(!x) return {st:'idle',m:'עוד לא פעל'}; return {st:x.status, m:x.message||(x.lastOk?`תקין ${ago(Date.parse(x.lastOk))}`:''), at:x.lastAt}; };
+    if(!app.server.reachable||!h) return {...base, api:{st:'error',m:'השרת לא מגיב'}, readapi:{st:'error',m:'הפורטל מציג נתונים אחרונים שנשמרו'}, azdo:{st:'idle',m:'לא ידוע'}, webhook:{st:'idle',m:'לא ידוע'}, queue:{st:'idle',m:''}, worker:{st:'idle',m:''}, parser:{st:'idle',m:''}, storage:{st:'idle',m:''}};
+    return {...base, api:{st:'ok',m:`עונה · ${ago(app.server.healthAt)}`}, readapi:{st:'ok',m:`portal-data · ${n} intents`},
+      azdo:map('azdo'), webhook:h.trigger&&!h.trigger.webhook?{st:'idle',m:`כבוי · Polling כל ${h.trigger.pollMinutes} דק׳`}:map('webhook'),
+      queue:{st:c.queue&&c.queue.pending>20?'warn':'ok', m:`${c.queue?c.queue.pending:0} ממתינות`}, worker:map('worker'), parser:map('parser'),
+      storage:{...map('storage'), s:h.storage}};
+  }
+  // מצב הדגמה
+  const F=SIM.fail, t=SIM.lastSync;
+  const st={...base,
+    azdo:F.azdo?{st:'error',m:'401 – ההרשאה לחשבון השירות נדחתה'}:{st:'ok',m:t?`נקרא ${ago(t)}`:'מחובר'},
+    webhook:{st:F.api?'warn':'ok',m:F.api?'ה-webhook לא נמסר: השרת לא עונה':(SIM.pushAt?`push אחרון ${ago(SIM.pushAt)}`:'מאזין')},
+    api:F.api?{st:'error',m:'HTTP 503 – Application Pool נעצר'}:{st:'ok',m:'עונה · 120ms'},
+    queue:{st:'ok',m:F.api?'—':'0 ממתינות'}, worker:F.azdo?{st:'error',m:'הסנכרון נעצר: Azure DevOps לא זמין'}:{st:'ok',m:t?`סנכרון אחרון ${ago(t)}`:'מוכן'},
+    parser:{st:'ok',m:'0 שגיאות פירוק'},
+    storage:F.storage?{st:'error',m:'אין הרשאת כתיבה ל-App_Data',s:'Json'}:{st:'ok',m:t?`נכתב ${ago(t)}`:'portal-data.json',s:'Json'},
+    readapi:F.api?{st:'error',m:'לא זמין'}:{st:'ok',m:`${n} intents`}};
+  return st;
+}
+const DOWNSTREAM={api:['queue','worker','parser','storage','readapi'],azdo:['worker','parser','storage'],storage:['readapi'],worker:['parser','storage']};
+function renderArch(){
+  if(!$('arch')) return;
+  const S=compStates(), stale=new Set();
+  Object.entries(DOWNSTREAM).forEach(([k,ds])=>{ if(S[k]&&S[k].st==='error') ds.forEach(d=>{ if(S[d].st!=='error') stale.add(d); }); });
+  const errs=Object.entries(S).filter(([k,v])=>v.st==='error'), warns=Object.entries(S).filter(([k,v])=>v.st==='warn');
+  const name=id=>ARCH.flatMap(l=>l.nodes).find(x=>x.id===id).t;
+  $('arState').className='ar-state '+(errs.length?'error':warns.length?'warn':'');
+  $('arStateTx').textContent = errs.length? `תקלה ב${/^[A-Za-z]/.test(name(errs[0][0]))?'-':''}${errs.map(([k])=>name(k)).join(', ')}` : warns.length? `אזהרה: ${warns.map(([k])=>name(k)).join(', ')}` : 'כל השלבים תקינים';
+  $('arAsof').textContent = app.server.on ? `בדיקה אחרונה ${ago(app.server.healthAt)} · מתעדכן כל 10 שניות` : 'מצב הדגמה: המצב מדומה. בחיבור לשרת – מצב אמיתי מ-/api/health.';
+  $('arSim').hidden = app.server.on;
+  $('arch').innerHTML = ARCH.map((L,li)=>`${li?'<div class="down" aria-hidden="true">↓</div>':''}<section class="layer" aria-label="${L.n}"><div class="l-name">${L.n}<span>${L.d}</span></div><div class="l-nodes">${L.nodes.map((N,ni)=>{
+    const x=S[N.id]||{st:'idle',m:''}; const cls=[x.st, stale.has(N.id)?'stale':'', ARCH_ACTIVE===N.id?'active':''].join(' ');
+    const word={ok:'תקין',warn:'אזהרה',error:'תקלה',idle:'עוד לא פעל'}[x.st]||'';
+    return `${ni?'<span class="arrow" aria-hidden="true">←</span>':''}<div class="node ${cls}" id="node-${N.id}" aria-label="${esc(`${N.t}: ${word}. ${x.m||''}${stale.has(N.id)?'. לא מתעדכן בגלל תקלה בשלב קודם':''}`)}"><div class="n-t"><span class="dot" aria-hidden="true"></span>${N.t}</div><div class="n-s">${esc(x.s||N.s)}</div><div class="n-m">${esc(stale.has(N.id)?'לא מתעדכן – תקלה בשלב קודם':x.m||'')}</div></div>`;
+  }).join('')}</div></section>`).join('');
+}
+let ARCH_ACTIVE=null, archTimer=null;
+function animateFlow(stopAt){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-still')){ ARCH_ACTIVE=null; renderArch(); return; }
+  clearInterval(archTimer); let i=0; const end=stopAt?FLOW.indexOf(stopAt):FLOW.length-1;
+  archTimer=setInterval(()=>{ ARCH_ACTIVE=FLOW[i]; renderArch(); if(i++>=end){ clearInterval(archTimer); setTimeout(()=>{ ARCH_ACTIVE=null; renderArch(); }, 900); } }, 380);
+}
+$('simPush').onclick=()=>{ SIM.pushAt=Date.now(); const block=SIM.fail.api?'webhook':SIM.fail.azdo?'worker':SIM.fail.storage?'storage':null; if(!block) SIM.lastSync=Date.now(); animateFlow(block); announce(block?`הזרימה נעצרה ב${block}`:'push עבר את כל השלבים'); };
+$('arSim').addEventListener('click',e=>{ const b=e.target.closest('[data-fail]'); if(!b) return; const k=b.dataset.fail; SIM.fail[k]=!SIM.fail[k]; b.setAttribute('aria-pressed',!!SIM.fail[k]); renderArch(); });
+async function pollHealth(){
+  try{ const h=await apiJson('health'); app.server.health=h; app.server.reachable=true; setVer(); app.server.healthAt=Date.now();
+    const sync=h.stats&&h.stats.lastSync; if(sync && app.server.prevSync && sync!==app.server.prevSync){ animateFlow(); loadServer(true); } app.server.prevSync=sync;
+    if(!archTimer||ARCH_ACTIVE===null||ARCH_ACTIVE==='worker') ARCH_ACTIVE = h.components&&h.components.worker&&h.components.worker.busy ? 'worker' : (ARCH_ACTIVE==='worker'?null:ARCH_ACTIVE);
+  }catch(e){ app.server.reachable=false; }
+  renderArch();
+}
+setInterval(()=>{ if(app.view==='arch' && !app.server.on) renderArch(); }, 30000);
+applyRole();
+
+/* ================= קישורים, עלויות, מגמה, התראות, היסטוריה ================= */
+const LK_KEY=CONFIG.key+'-links', CO_KEY=CONFIG.key+'-costs', HI_KEY=CONFIG.key+'-hist';
+const ls=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')??d; }catch(e){ return d; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+let LINKS=ls(LK_KEY,{lomdaUrl:'',lomdaReportUrl:''});
+let COSTS=ls(CO_KEY,{rows:[]});
+let HIST=ls(HI_KEY,[]);
+function logHist(key, oldV, newV){ if(app.server.on) return; HIST.unshift({at:new Date().toISOString(), by:'הדגמה', key, old:oldV, new:newV}); HIST=HIST.slice(0,100); lsSet(HI_KEY,HIST); renderHist(); }
+const srv=()=>app.server&&app.server.on;
+
+function applyLinks(){
+  // ברירת מחדל כשמחוברים לשרת: הלומדה שבתיקייה wwwroot/lomda באותו אתר
+  const okUrl=u=>/^https?:\/\//i.test(u)||/^\/(?![\/\\])/.test(u);   /* SEC-01: לא //host ולא /\host */
+  const a=$('lomdaLink'), u=LINKS.lomdaUrl||(srv()?'lomda/':'');
+  const safe=u==='lomda/'||okUrl(u);
+  a.hidden=!safe; if(safe) a.href=u;
+  const r=$('lkReportGo'), ru=LINKS.lomdaReportUrl||(srv()?'lomda/api/report':'');
+  const rs=ru==='lomda/api/report'||okUrl(ru); r.hidden=!(rs&&app.server.isAdmin); if(rs) r.href=ru;
+  $('lkLomda').value=LINKS.lomdaUrl||''; $('lkReport').value=LINKS.lomdaReportUrl||'';
+}
+$('lkSave').onclick=async()=>{
+  const body={lomdaUrl:$('lkLomda').value.trim(), lomdaReportUrl:$('lkReport').value.trim()};
+  const bad=[body.lomdaUrl,body.lomdaReportUrl].some(u=>u && !(/^https?:\/\//i.test(u)||/^\/(?![\/\\])/.test(u)));
+  if(bad){ $('lkMsg').textContent='כתובת לא תקינה: https://… או נתיב שמתחיל ב-/'; return; }
+  if(srv()){ try{ LINKS=await apiJson('admin/settings/links',{method:'PUT',body:JSON.stringify(body)}); $('lkMsg').textContent='נשמר בשרת'; loadHist(); }catch(e){ $('lkMsg').textContent='השמירה נכשלה: '+e.message; return; } }
+  else { logHist('links',LINKS,body); LINKS=body; lsSet(LK_KEY,LINKS); $('lkMsg').textContent='נשמר בדפדפן (הדגמה)'; }
+  applyLinks(); announce('הקישורים נשמרו');
+};
+
+/* ---- עלויות בפועל ---- */
+let costDraft=null;
+function parseCsv(text){
+  const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2) throw new Error('הקובץ ריק');
+  const d=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+  const split=l=>{ const out=[]; let cur='',q=false; for(const ch of l){ if(ch==='"'){ q=!q; continue; } if(ch===d&&!q){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out.map(x=>x.trim()); };
+  const head=split(lines[0]).map(h=>h.toLowerCase().replace(/[\s"״׳']/g,''));
+  const col=(...names)=>head.findIndex(h=>names.includes(h));
+  const iM=col('month','חודש','date','תאריך'), iU=col('unit','יחידה','team','צוות'), iT=col('tool','כלי','product','service'),
+        iI=col('amount_ils','amountils','ils','עלות','עלותבשח','ש"ח','שח'), iD=col('amount_usd','amountusd','usd','cost','עלותבדולר');
+  if(iM<0||(iI<0&&iD<0)) throw new Error('חסרות עמודות: month ו-amount_ils או amount_usd');
+  const rate=parseFloat($('costRate').value)||0;
+  return lines.slice(1).map(split).map((r,n)=>{
+    const m=(r[iM]||'').slice(0,7).replace(/\//g,'-');
+    const ils = iI>=0 && r[iI]!=='' ? parseFloat(r[iI].replace(/[^\d.\-]/g,'')) : parseFloat((r[iD]||'').replace(/[^\d.\-]/g,''))*rate;
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||!isFinite(ils)||ils<0) throw new Error(`שורה ${n+2} לא תקינה`);
+    return {month:m, unit:iU>=0?r[iU]||null:null, tool:iT>=0?r[iT]||null:null, amountIls:Math.round(ils*100)/100};
+  });
+}
+$('costFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ costDraft=parseCsv(await f.text()); const sum=costDraft.reduce((a,r)=>a+r.amountIls,0);
+    $('costMsg').textContent=`${costDraft.length} שורות, סה״כ ${ils(sum)}. לחצו "ייבוא" כדי לשמור.`; $('costSave').disabled=false; }
+  catch(err){ costDraft=null; $('costSave').disabled=true; $('costMsg').textContent='לא ניתן לקרוא את הקובץ: '+err.message; }
+};
+async function saveCosts(rows, source){
+  const body={rows, source};
+  if(srv()){ COSTS=await apiJson('admin/settings/costs',{method:'PUT',body:JSON.stringify(body)}); loadHist(); }
+  else { logHist('costs',{rows:COSTS.rows.length},{rows:rows.length}); COSTS={...body, updatedAt:new Date().toISOString()}; lsSet(CO_KEY,COSTS); }
+  renderExec();
+}
+$('costSave').onclick=async()=>{ if(!costDraft) return; try{ await saveCosts(costDraft, $('costFile').files[0]?.name||'CSV'); $('costMsg').textContent=`יובאו ${costDraft.length} שורות${srv()?' לשרת':' (הדגמה, בדפדפן)'}`; costDraft=null; $('costSave').disabled=true; announce('העלויות יובאו'); }catch(e){ $('costMsg').textContent='הייבוא נכשל: '+e.message; } };
+$('costClear').onclick=async()=>{ try{ await saveCosts([], 'ניקוי'); $('costMsg').textContent='הנתונים נמחקו. תמונת ההנהלה חוזרת להערכה.'; }catch(e){ $('costMsg').textContent='נכשל: '+e.message; } };
+function actualCost(unit){ const r=(COSTS.rows||[]).filter(x=>unit==null||x.unit===unit); return r.length? r.reduce((a,x)=>a+x.amountIls,0) : null; }
+
+/* ---- מגמה ---- */
+function demoTrend(){
+  const pts=[], R=rng(77); const end=new Date(app.now);
+  for(let w=11; w>=0; w--){ const d=new Date(end-w*7*864e5); const k=11-w;
+    pts.push({date:d.toISOString().slice(0,10), avgT2mDays:Math.round((41-k*1.6+(R()-.5)*3)*10)/10, waitPct:Math.round((70-k*1.1+(R()-.5)*4)*10)/10, running:5+Math.round(k/3), waiting:3+Math.round(R()*2)}); }
+  return pts;
+}
+let TRENDS=null;
+async function loadTrends(){ if(!srv()) return; try{ const t=await apiJson('trends'); TRENDS=(t&&t.points)||[]; renderExec(); }catch(e){} }
+function lineChart(points, field, unit, goodDown){
+  const P=points.filter(p=>p[field]!=null); if(P.length<2) return '<p class="tr-note">אין עדיין מספיק נקודות.</p>';
+  const W=520,H=170,L=40,Rr=10,T=12,B=26, v=P.map(p=>p[field]), mn=Math.min(...v), mx=Math.max(...v), pad=(mx-mn)*.15||1, lo=Math.max(0,mn-pad), hi=mx+pad;
+  const x=i=>L+(W-L-Rr)*i/(P.length-1), y=val=>T+(H-T-B)*(1-(val-lo)/(hi-lo));
+  const path=P.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p[field]).toFixed(1)}`).join(' ');
+  const first=v[0], last=v[v.length-1], better=goodDown?last<first:last>first;
+  const col=better?'var(--done)':'var(--wait)';
+  const fmtD=d=>new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+  const label=`${fmtD(P[0].date)}: ${first}${unit}, ${fmtD(P[P.length-1].date)}: ${last}${unit}. ${better?'משתפר':'לא משתפר'}.`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" direction="ltr">
+    <line x1="${L}" x2="${W-Rr}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+    <text class="tr-axis" x="${L-6}" y="${y(hi-pad)+4}" text-anchor="end">${Math.round(hi-pad)}</text><text class="tr-axis" x="${L-6}" y="${y(lo+pad)+4}" text-anchor="end">${Math.round(lo+pad)}</text>
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${P.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p[field]).toFixed(1)}" r="${i===P.length-1?4.5:2.5}" fill="${col}"><title>${fmtD(p.date)}: ${p[field]}${unit}</title></circle>`).join('')}
+    <text class="tr-axis" x="${L}" y="${H-6}">${fmtD(P[0].date)}</text><text class="tr-axis" x="${W-Rr}" y="${H-6}" text-anchor="end">${fmtD(P[P.length-1].date)}</text>
+  </svg>`;
+}
+function renderTrend(){
+  if(!$('exTrend')) return;
+  const demo=!srv(), pts=demo?demoTrend():(TRENDS||[]);
+  $('trDemo').hidden=!demo;
+  const last=pts[pts.length-1]||{}, first=pts[0]||{};
+  const card=(t,f,u,down)=>`<div class="tr-card"><h3>${t}</h3><div class="tr-v">${last[f]!=null?`עכשיו <bdi>${last[f]}${u}</bdi>${first[f]!=null&&pts.length>1?` · היה <bdi>${first[f]}${u}</bdi>`:''}`:'—'}</div>${lineChart(pts,f,u,down)}</div>`;
+  $('exTrend').innerHTML = card('T2M ממוצע (ימים)','avgT2mDays',' ימים',true) + card('% המתנה לאישור','waitPct','%',true);
+  $('exTrendNote').textContent = demo ? 'מצב הדגמה: 12 שבועות מדומים. כשהפורטל מחובר לשרת, השרת שומר תמונת מצב אחת ליום, והגרף מציג נתוני אמת.'
+    : pts.length<2 ? 'השרת שומר תמונת מצב אחת ליום. הגרף יופיע אחרי יומיים של נתונים.' : `${pts.length} תמונות מצב יומיות מהשרת.`;
+}
+
+/* ---- התראות ---- */
+async function renderNotify(){
+  if(!$('ntList')) return;
+  let rows=[], configured=false, sla=EX.slaHours;
+  if(srv()){ try{ const r=await apiJson('admin/notifications/preview'); rows=r.overdue||[]; configured=r.configured; sla=r.slaHours; }catch(e){ $('ntMode').textContent='לא ניתן לקרוא מהשרת: '+e.message; return; } }
+  else rows=app.intents.filter(x=>x.running&&x.waitingKnown&&x.openWait>EX.slaHours*36e5).map(x=>({title:x.title, stageName:`${x.waiting.def.num} ${x.waiting.def.name}`, hours:Math.round(x.openWait/36e5), approver:x.approver, approverEmail:null}));
+  $('ntMode').textContent = srv()
+    ? (configured?`פעיל: כשהשער פתוח יותר מ-${sla} שעות נשלחת הודעה אחת ל-Teams ובמייל למאשר/ת, לראש הצוות ול-CoE. גם תקלה בארכיטקטורה שנמשכת יותר מ-10 דקות נשלחת ל-CoE.`:'לא מוגדר: ממלאים Notifications:TeamsWebhookUrl ו/או SmtpHost בהגדרות השרת.')
+    : `מצב הדגמה: אלה ההודעות שהיו נשלחות עכשיו, לפי יעד של ${sla} שעות.`;
+  $('ntTest').hidden=!srv();
+  $('ntList').innerHTML = rows.length? `<table><caption class="sr-only">שערים שמחכים מעבר ליעד</caption><thead><tr><th scope="col">פרויקט</th><th scope="col">שלב</th><th scope="col">מחכה</th><th scope="col">נשלח אל</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b><bdi>${esc(r.title)}</bdi></b></td><td><bdi>${esc(r.stageName)}</bdi></td><td><b style="color:var(--wait)">${Math.round(r.hours)} ש׳</b></td><td>${esc(r.approver||'—')}${r.approverEmail?` · <span dir="ltr">${esc(r.approverEmail)}</span>`:''} · CoE</td></tr>`).join('')}</tbody></table>` : '<div class="log-empty">אין שערים שמחכים מעבר ליעד.</div>';
+}
+$('ntTest').onclick=async()=>{ $('ntMsg').textContent='שולח…'; try{ await apiJson('admin/notifications/test',{method:'POST'}); $('ntMsg').textContent='נשלחה הודעת בדיקה'; }catch(e){ $('ntMsg').textContent='נכשל: '+e.message; } };
+
+/* ---- היסטוריה ---- */
+let SRV_HIST=[];
+async function loadHist(){ if(!srv()||!app.server.isAdmin) return; SRV_HIST=[];
+  for(const k of ['exec','links','costs']){ try{ const h=await apiJson(`admin/settings/${k}/history`); (h.items||[]).forEach(i=>SRV_HIST.push({...i,key:k})); }catch(e){} }
+  SRV_HIST.sort((a,b)=>String(b.at).localeCompare(String(a.at))); renderHist(); }
+function diffText(k,o,n){
+  if(k==='costs') return `${(n&&n.rows)??0} שורות עלות`;
+  if(!o) return 'הגדרה ראשונה';
+  const out=[]; const walk=(a,b,pre)=>{ for(const key of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){ if(['updatedAt','updatedBy'].includes(key)) continue; const x=a?.[key], y=b?.[key];
+    if(x&&typeof x==='object'&&y&&typeof y==='object') walk(x,y,pre+key+'.'); else if(JSON.stringify(x)!==JSON.stringify(y)) out.push(`${pre}${key}: ${x??'—'} → ${y??'—'}`); } };
+  walk(o,n,''); return out.join(' · ')||'ללא שינוי';
+}
+function renderHist(){
+  if(!$('histList')) return;
+  const items=srv()?SRV_HIST:HIST; const names={exec:'הנחות',links:'קישורים',costs:'עלויות'};
+  $('histList').innerHTML = items.length? `<table><caption class="sr-only">היסטוריית שינויים</caption><thead><tr><th scope="col">מתי</th><th scope="col">מי</th><th scope="col">מה</th><th scope="col">השינוי</th></tr></thead><tbody>${items.slice(0,30).map(i=>`<tr><td>${fmtDate(Date.parse(i.at))}</td><td>${esc(i.by||'—')}</td><td>${names[i.key]||esc(i.key)}</td><td style="white-space:normal">${esc(diffText(i.key,i.old,i.new))}</td></tr>`).join('')}</tbody></table>` : '<div class="log-empty">עוד לא היו שינויים.</div>';
+}
+
+/* ---- חיבור לזרימה הקיימת ---- */
+const _renderExec=renderExec;
+renderExec=function(){ _renderExec(); renderTrend(); if(!srv() && $('pane-admin') && !$('pane-admin').hidden) renderNotify(); };
+const _serverConnected=serverConnected;
+serverConnected=async function(){
+  const first=!app.server.on;
+  await _serverConnected();
+  if(first){
+    try{ const l=await apiJson('settings/links'); if(l) LINKS=l; }catch(e){}
+    try{ const c=await apiJson('settings/costs'); COSTS=c||{rows:[]}; }catch(e){}
+    applyLinks(); loadTrends(); setInterval(loadTrends, 15*60000); loadHist(); renderExec();
+    setInterval(refreshSettings, CONFIG.refreshMs);
+  }
+};
+// רענון ההנחות, הספים, העלויות והקישורים כל דקה – בלי לדרוס עריכה שעוד לא נשמרה
+async function refreshSettings(){
+  if(!srv()) return;
+  const editingLinks=[$('lkLomda'),$('lkReport')].includes(document.activeElement) || $('lkLomda').value!==(LINKS.lomdaUrl||'') || $('lkReport').value!==(LINKS.lomdaReportUrl||'');
+  if(!editingLinks){ try{ const l=await apiJson('settings/links'); if(l){ LINKS=l; applyLinks(); } }catch(e){} }
+  try{ const c=await apiJson('settings/costs'); if(!costDraft) COSTS=c||{rows:[]}; }catch(e){}
+  if($('admSave').disabled && !$('exInputs').contains(document.activeElement)){
+    try{ const st=await apiJson('settings/exec'); if(st && st.updatedAt!==EX.updatedAt){ EX={...EX_DEF,...st,base:{...EX_DEF.base,...(st.base||{})}}; $('exInputs').innerHTML=''; } }catch(e){}
+  }
+  renderExec();
+}
+document.querySelector('.views').addEventListener('click',e=>{ if(e.target.closest('[data-view="admin"]')){ renderNotify(); renderHist(); } });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-goview="admin"]')){ renderNotify(); renderHist(); } });
+applyLinks(); renderHist();
+
+/* ---------- סט עיצוב: קלאסי / זכוכית ---------- */
+const SKIN_KEY=CONFIG.key+'-skin';
+let skin=(()=>{ try{ return localStorage.getItem(SKIN_KEY); }catch(e){ return null; } })() || (matchMedia('(max-width: 760px)').matches?'glass':'classic');
+function applySkin(){
+  const r=document.documentElement;
+  if(skin==='glass' && !A.on.contrast) r.dataset.skin='glass'; else delete r.dataset.skin;   // בניגודיות גבוהה – תמיד עיצוב אטום
+  $('skinBtn').setAttribute('aria-pressed', skin==='glass');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#EEF0F7';
+}
+$('skinBtn').onclick=()=>{ skin = skin==='glass'?'classic':'glass'; try{ localStorage.setItem(SKIN_KEY,skin); }catch(e){} applySkin(); announce(skin==='glass'?'עיצוב זכוכית הופעל':'עיצוב קלאסי הופעל'); };
+
+applyA();
+/* ---- עבודה בלי שרת (Service Worker): רק בשרת, ב-HTTPS, ורק לקריאה ---- */
+if(CONFIG.syncApi && 'serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  if(CONFIG.offline!==false) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  else navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{ if(r.active) r.active.postMessage('clear'); r.unregister(); })).catch(()=>{});
+}
+// בהתנתקות – מחיקת הנתונים שנשמרו במכשיר
+document.addEventListener('click',e=>{ if(e.target.closest('#authChip a') && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear'); });
+if(CONFIG.syncApi) loadServer(); else loadSample();
+</script>
+</body>
+</html>

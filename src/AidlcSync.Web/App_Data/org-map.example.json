@@ -1,0 +1,82 @@
+{
+  "hr-and-digital/default/261004-hr-portal": {
+    "title": "HR-Portal",
+    "team": "Angular",
+    "unit": "יחידת משאבי אנוש",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "core-systems/default/260916-customer-360": {
+    "title": "Customer-360",
+    "team": "React",
+    "unit": "שירות לקוחות",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "integration/default/260926-billing-core": {
+    "title": "Billing-Core",
+    "team": ".NET Core",
+    "unit": "כספים",
+    "approver": "ארכיטקט/ית",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "hr-and-digital/default/261007-mobile-wallet": {
+    "title": "Mobile-Wallet",
+    "team": "React",
+    "unit": "דיגיטל",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "core-systems/default/260906-core-api": {
+    "title": "Core-API",
+    "team": ".NET Core",
+    "unit": "מערכות ליבה",
+    "approver": "Tech Lead",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "integration/default/260928-data-ingest": {
+    "title": "Data-Ingest",
+    "team": ".NET Core",
+    "unit": "אינטגרציה",
+    "approver": "Tech Lead",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "hr-and-digital/default/260920-smart-chat": {
+    "title": "Smart-Chat",
+    "team": "React",
+    "unit": "דיגיטל",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "core-systems/default/261012-claims-engine": {
+    "title": "Claims-Engine",
+    "team": ".NET Core",
+    "unit": "תביעות",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "integration/default/260901-search-service": {
+    "title": "Search-Service",
+    "team": "Angular",
+    "unit": "אתרי מידע",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  },
+  "hr-and-digital/default/260924-portal-angular": {
+    "title": "Portal-Angular",
+    "team": "Angular",
+    "unit": "אינטרנט",
+    "approver": "Product Owner",
+    "approverEmail": "approver@corp.local",
+    "teamLeadEmail": "lead@corp.local"
+  }
+}

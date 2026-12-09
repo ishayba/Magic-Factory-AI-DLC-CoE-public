@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<!--
+  לומדת AI-DLC, גרסה 1.2. התוכן אומת מול awslabs/aidlc-workflows 2.10.0 (רישיון MIT-0) ב-16.10.2026.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לומדת AI-DLC – מעבר לרמות 3 ו-4</title>
+<!-- בשרת: בלי גופנים חיצוניים (CSP font-src 'self') -->
+<style>
+:root{
+  --bg:#F5F6F9; --surface:#FFFFFF; --ink:#1A2233; --muted:#5B667A; --line:#DCE1E8;
+  --navy:#1E3354; --navy-2:#2A4570; --on-navy:#FFFFFF; --on-navy-muted:#B9C5D8;
+  --accent:#DE7F3A; --accent-soft:#FBEBDD; --good:#2F7D3E; --good-soft:#E6F2E7;
+  --bad:#B4372F; --bad-soft:#F8E3E1; --code-bg:#EEF1F5;
+  --radius-s:6px; --radius-m:10px;
+  --font:'Rubik', 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1726; --surface:#172238; --ink:#E6EAF1; --muted:#9AA6BA; --line:#2A3752;
+    --navy:#14233D; --navy-2:#22385E; --on-navy:#F2F5FA; --on-navy-muted:#93A3BE;
+    --accent:#F0954F; --accent-soft:#3A2A1E; --good:#6BC07A; --good-soft:#1C3324;
+    --bad:#EE7B72; --bad-soft:#3A1F1E; --code-bg:#1E2B45; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1726; --surface:#172238; --ink:#E6EAF1; --muted:#9AA6BA; --line:#2A3752;
+  --navy:#14233D; --navy-2:#22385E; --on-navy:#F2F5FA; --on-navy-muted:#93A3BE;
+  --accent:#F0954F; --accent-soft:#3A2A1E; --good:#6BC07A; --good-soft:#1C3324;
+  --bad:#EE7B72; --bad-soft:#3A1F1E; --code-bg:#1E2B45; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--code-bg);padding:1px 6px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- header + progress rail ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy);padding:14px 20px 12px}
+.slogan{max-width:1240px;margin:-4px auto 8px;font-size:12px;line-height:1.4;color:var(--on-navy-muted);opacity:.85;text-align:center}
+.top-row{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.mark{font-weight:700;font-size:15px;letter-spacing:.02em;background:var(--accent);color:#1A1208;padding:6px 10px;border-radius:var(--radius-s);direction:ltr;white-space:nowrap}
+.brand-text{min-width:0}
+.org{font-size:13px;color:var(--on-navy-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.course{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--on-navy-muted);white-space:nowrap}
+.sync-chip[data-s="ok"] svg{color:#9FE0B0}.sync-chip[data-s="busy"] svg{color:var(--on-navy)}.sync-chip[data-s="pending"] svg{color:#F5C26B}
+@media (max-width:600px){.sync-chip .lbl{display:none}}
+.top-btn{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--on-navy);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.top-btn:hover{background:rgba(255,255,255,.08)}
+.icon-btn{width:38px;height:38px;padding:0;display:grid;place-items:center}
+#menuBtn{display:none}
+
+.rail-wrap{max-width:1240px;margin:14px auto 0}
+.rail{display:flex;gap:10px;align-items:flex-end}
+.seg{min-width:0}
+.seg-label{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--on-navy-muted);margin-bottom:6px;white-space:nowrap}
+.seg.is-current .seg-label{color:var(--on-navy)}
+.seg-label b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.ticks{display:flex;gap:3px;height:12px;align-items:center}
+.tick{flex:1;height:6px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.18);cursor:pointer;position:relative;transition:height .15s}
+.tick.done{background:var(--on-navy-muted)}
+.tick.current{background:var(--accent);height:12px}
+.tick:hover{height:10px}
+.where{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13.5px;color:var(--on-navy-muted)}
+.where strong{color:var(--on-navy);font-weight:600}
+.pin{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-inline-end:6px;vertical-align:1px}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:32px 20px 120px}
+.outline{position:sticky;top:178px;align-self:start;max-height:calc(100vh - 200px);overflow:auto;padding-inline-end:4px}
+.outline h3{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 8px}
+.outline h3:first-child{margin-top:0}
+.outline ol{list-style:none;margin:0;padding:0}
+.outline a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:var(--radius-s);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.4}
+.outline a:hover{background:var(--surface)}
+.outline a.current{background:var(--surface);box-shadow:inset -3px 0 0 var(--accent);font-weight:600}
+.dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);margin-top:2px;display:grid;place-items:center}
+.done .dot{background:var(--good);border-color:var(--good)}
+.done .dot::after{content:"";width:6px;height:3px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(-45deg) scaleX(-1);margin-top:-2px}
+.current .dot{border-color:var(--accent)}
+.outline-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.link-btn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
+
+main{min-width:0;max-width:760px}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:6px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.2;margin:0 0 18px;font-weight:700;color:var(--navy)}
+:root[data-theme="dark"] h1{color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) h1{color:var(--ink)}}
+h2{font-size:21px;margin:34px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--muted);margin-bottom:24px}
+ul.plain{padding-inline-start:20px;margin:0 0 16px}
+ul.plain li{margin-bottom:6px}
+
+.note{border-inline-start:4px solid var(--good);background:var(--good-soft);padding:14px 18px;border-radius:var(--radius-s);margin:20px 0}
+.note.coe{border-color:var(--accent);background:var(--accent-soft)}
+.note b{display:block;margin-bottom:2px}
+
+.table-scroll{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13.5px;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+pre{background:var(--code-bg);padding:14px 16px;border-radius:var(--radius-m);overflow-x:auto;direction:ltr;text-align:left;margin:0;font-size:14px;line-height:1.55}
+pre code{background:none;padding:0}
+.code-box{position:relative;margin:14px 0 20px}
+.copy{position:absolute;top:8px;left:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);font-size:12.5px;padding:3px 10px;cursor:pointer}
+
+/* phase strip */
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0 0}
+.phase-btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-s);padding:12px 8px 10px;cursor:pointer;text-align:center;position:relative}
+.phase-btn .pn{display:block;font-weight:600;font-size:15px}
+.phase-btn .pr{display:block;font-size:12.5px;color:var(--muted);direction:ltr}
+.phase-btn .bar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:8px}
+.phase-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.phase-btn[aria-pressed="true"] .bar{background:var(--accent)}
+.panel{border:1px solid var(--line);border-top:0;background:var(--surface);padding:16px 18px;border-radius:0 0 var(--radius-m) var(--radius-m);margin-bottom:22px}
+.panel h4{margin:0 0 6px;font-size:17px}
+
+/* anatomy */
+.anat{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;counter-reset:a}
+.anat button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:15px}
+.anat button::before{counter-increment:a;content:counter(a);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);margin-inline-end:8px;font-size:12.5px;font-weight:600}
+.anat button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.anat button[aria-pressed="true"]::before{background:var(--accent);color:#1A1208}
+.anat-panel{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);padding:16px 18px;margin:10px 0 22px}
+
+/* filters */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:14.5px}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+tr.dim td{opacity:.35}
+
+/* quiz */
+.quiz{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);padding:18px 20px;margin:18px 0}
+.quiz .qn{font-size:13px;color:var(--muted);margin-bottom:4px}
+.quiz .qq{font-weight:600;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-s);padding:10px 14px;cursor:pointer;font-size:16px;line-height:1.45}
+.opt:hover:not([disabled]){border-color:var(--muted)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:12.5px;font-weight:600}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.why{margin-top:12px;font-size:15.5px}
+.why b{color:var(--good)}
+.why.no b{color:var(--bad)}
+.retry{margin-inline-start:8px}
+
+/* checklists */
+.checks{list-style:none;padding:0;margin:12px 0 22px;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 14px;cursor:pointer;line-height:1.5}
+.checks input{width:19px;height:19px;margin-top:3px;accent-color:var(--good);flex:none}
+.checks input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.count{font-size:14px;color:var(--muted)}
+
+/* welcome */
+.hero{padding:8px 0 10px}
+.hero h1{font-size:clamp(32px,5vw,48px);max-width:16ch}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:28px 0 34px;border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden;background:var(--surface)}
+.path div{padding:16px 18px;border-inline-start:1px solid var(--line)}
+.path div:first-child{border-inline-start:0}
+.path .n{font-size:13px;color:var(--accent);font-weight:600}
+.path .t{font-weight:600;font-size:17px;margin:2px 0}
+.path .d{font-size:14.5px;color:var(--muted);line-height:1.5}
+.personas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 26px}
+.persona{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-s);padding:12px 14px;cursor:pointer;text-align:start;line-height:1.4}
+.persona input{margin-top:4px;accent-color:var(--accent);flex:none}
+.persona .pt{font-weight:600}
+.persona .pd{font-size:14px;color:var(--muted)}
+.persona:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:var(--radius-s);padding:12px 22px;font-weight:600;font-size:16px;cursor:pointer;background:var(--navy);color:var(--on-navy)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* pager */
+.pager{position:fixed;inset:auto 0 0 0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+.pager-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.pager .hint{flex:1;font-size:14px;color:var(--muted);text-align:center}
+
+/* certificate */
+.cert{border:2px solid var(--navy);border-radius:var(--radius-m);background:var(--surface);padding:34px 30px;text-align:center;margin:22px 0;position:relative}
+.cert::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:6px;pointer-events:none}
+.cert .co{font-size:14px;color:var(--muted)}
+.cert .cn{font-size:30px;font-weight:700;margin:14px 0 4px;color:var(--navy);min-height:44px}
+.cert .cd{color:var(--muted);font-size:15px}
+.stats{display:flex;justify-content:center;gap:32px;margin:18px 0 6px;flex-wrap:wrap}
+.stats div{font-size:14px;color:var(--muted)}
+.stats strong{display:block;font-size:22px;color:var(--ink)}
+.field{display:grid;gap:6px;margin:16px 0}
+.field input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);max-width:360px}
+
+.scrim{display:none}
+
+@media (max-width: 900px){
+  .layout{grid-template-columns:1fr;padding-top:22px;gap:0}
+  #menuBtn{display:grid}
+  .outline{position:fixed;inset:0 0 0 auto;top:0;width:min(86vw,340px);max-height:none;height:100%;background:var(--bg);z-index:40;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 30px;transform:translateX(100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  .outline.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(10,15,25,.45);z-index:35}
+  .org{display:none}
+  .phases{grid-template-columns:repeat(5,minmax(96px,1fr));overflow-x:auto}
+  .path{grid-template-columns:1fr}
+  .path div{border-inline-start:0;border-top:1px solid var(--line)}
+  .path div:first-child{border-top:0}
+  .personas{grid-template-columns:1fr}
+  .seg-label > span{display:none}
+  .seg:not(.is-current) .nm{display:none}
+  .where{font-size:12.5px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ---------- מידע לא מאומת ---------- */
+.vi{display:inline-grid;place-items:center;width:19px;height:19px;padding:0;margin-inline-start:5px;border-radius:50%;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:italic 700 12px/1 Georgia,'Times New Roman',serif;cursor:help;vertical-align:1px}
+.vi::before{content:"i"}
+.vi:hover,.vi[aria-expanded="true"]{background:var(--accent);color:#1A1208}
+#viTip{position:fixed;z-index:90;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:8px;font-size:13.5px;line-height:1.55;box-shadow:0 10px 28px rgba(0,0,0,.28);pointer-events:none}
+#viTip b{display:block;margin-bottom:3px}
+.legend{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);margin:6px 0 14px}
+.sources{font-size:15px}
+.sources li{margin-bottom:6px}
+.sources a{color:var(--ink)}
+.copy-line{display:block;margin-top:4px;font-weight:500}
+.cert{background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert .cid{font-size:12.5px;color:var(--muted);margin-top:14px}
+.cert .cid bdi{font-family:var(--mono)}
+main:focus{outline:none}
+.cert .cc{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ---------- נגישות ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;top:-100px;right:12px;z-index:100;background:var(--accent);color:#1A1208;padding:10px 16px;border-radius:var(--radius-s);font-weight:600;text-decoration:none}
+.skip:focus{top:calc(10px + env(safe-area-inset-top,0px))}
+.top,.layout,.pager{zoom:var(--zoom,1)}
+.pop-wrap{position:relative}
+.top-btn.active{background:rgba(255,255,255,.16);border-color:var(--on-navy)}
+.pop{position:absolute;top:calc(100% + 8px);left:0;z-index:50;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 16px 16px;text-align:start}
+.pop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pop-head b{font-size:16px}
+.x{background:none;border:0;font-size:22px;line-height:1;width:32px;height:32px;border-radius:6px;cursor:pointer;color:var(--muted)}
+.x:hover{background:var(--bg)}
+.a-sec{padding:10px 0;border-top:1px solid var(--line)}
+.a-lbl{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.seg-ctl,.step-ctl,.read-ctl{display:flex;border:1px solid var(--line);border-radius:var(--radius-s);overflow:hidden}
+.seg-ctl button,.step-ctl button,.read-ctl button{flex:1;border:0;border-inline-start:1px solid var(--line);background:var(--surface);padding:8px 6px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+.seg-ctl button:first-child,.step-ctl button:first-child,.read-ctl button:first-child{border-inline-start:0}
+.seg-ctl button[aria-pressed="true"],.read-ctl button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.pop button[disabled]{opacity:.45;cursor:not-allowed}
+.a-note{font-size:13px;color:var(--muted);margin-top:6px}
+.a-note:empty{display:none}
+.tgl{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:8px 2px;cursor:pointer;font-size:15px;text-align:start;color:var(--ink)}
+.tgl .tx{flex:1}
+.tgl .st{font-size:12.5px;color:var(--muted)}
+.sw{flex:none;width:36px;height:20px;border-radius:999px;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:right .15s}
+.tgl[aria-pressed="true"] .sw{background:var(--good)}
+.tgl[aria-pressed="true"] .sw::after{right:18px}
+.a-reset{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.a11y-btn{display:inline-flex;align-items:center;gap:6px;position:relative}
+.a11y-dot{position:absolute;top:-3px;left:-3px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--navy)}
+.stop-read{background:var(--accent);color:#1A1208;border-color:var(--accent);font-weight:600}
+.persona-menu{padding:8px}
+.pm-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-radius:var(--radius-s);padding:9px 10px;cursor:pointer;color:var(--ink);line-height:1.35}
+.pm-item:hover,.pm-item:focus-visible{background:var(--bg)}
+.pm-item .rd{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);margin-top:2px}
+.pm-item[aria-checked="true"] .rd{border-color:var(--accent);background:radial-gradient(var(--accent) 45%, transparent 50%)}
+.pm-item[aria-checked="true"] .pt{font-weight:600}
+.pm-item .pd{display:block;font-size:13px;color:var(--muted)}
+.pm-head{font-size:13px;color:var(--muted);padding:4px 10px 6px}
+.a-reading{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:4px;background:var(--accent-soft)}
+.site-foot{grid-column:2;margin-top:48px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);opacity:.85}
+@media (max-width:900px){.site-foot{grid-column:1}}
+@media (max-width:600px){.a11y-btn .lbl{display:none}.stop-read .lbl{display:none}.pop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 78px);left:12px;right:12px;width:auto;max-height:calc(100vh - 170px)}}
+
+html.a-contrast:root{--bg:#000;--surface:#000;--ink:#fff;--muted:#fff;--line:#fff;--navy:#000;--navy-2:#000;--on-navy:#fff;--on-navy-muted:#fff;--accent:#FFD400;--accent-soft:#000;--good:#7CFF8A;--good-soft:#000;--bad:#FF8A80;--bad-soft:#000;--code-bg:#000;color-scheme:dark}
+html.a-contrast :focus-visible{outline:3px solid #FFD400;outline-offset:2px}
+html.a-contrast .top{border-bottom:2px solid #fff}
+html.a-contrast h1,html.a-contrast .cert .cn{color:#fff}
+html.a-contrast .btn{border:2px solid #fff}
+html.a-contrast .chip[aria-pressed="true"],html.a-contrast .seg-ctl button[aria-pressed="true"],html.a-contrast .read-ctl button[aria-pressed="true"]{background:#FFD400;color:#000}
+html.a-contrast .opt.right .k,html.a-contrast .opt.wrong .k{color:#000}
+html.a-contrast .done .dot::after{border-color:#000}
+html.a-contrast .tgl[aria-pressed="true"] .sw::after{background:#000}
+html.a-contrast *,html.a-contrast *::before,html.a-contrast *::after{transition:none!important;animation:none!important}
+.a-gray main,.a-gray .top,.a-gray .outline,.a-gray .pager{filter:grayscale(1)}
+.a-links main a,.a-links main button,.a-links .outline a,.a-links .pager button{text-decoration:underline;text-underline-offset:3px;outline:1.5px dashed currentColor;outline-offset:2px}
+.a-font body,.a-font button,.a-font input{font-family:Arial,'Arial Hebrew',sans-serif;letter-spacing:.02em;word-spacing:.12em}
+.a-lines main,.a-lines main p,.a-lines main li,.a-lines .opt,.a-lines td{line-height:1.95}
+.a-still *,.a-still *::before,.a-still *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media print{
+  .top,.outline,.pager,.no-print,.scrim{display:none!important}
+  .layout{display:block;padding:0}
+  body{background:#fff}
+  main>*:not(.cert){display:none}
+  .site-foot{position:fixed;bottom:0;left:0;right:0;text-align:center;border:0;opacity:1}
+  .cert{margin:40px auto;border-color:#1E3354}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skipLink">דלג לתוכן</a>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<header class="top">
+  <div class="slogan" id="slogan"></div>
+  <div class="top-row">
+    <button class="top-btn icon-btn" id="menuBtn" aria-label="תוכן הלומדה" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="brand">
+      <span class="mark">AI-DLC</span>
+      <div class="brand-text">
+        <div class="org" id="orgName"></div>
+        <div class="course" id="courseName"></div>
+      </div>
+    </div>
+    <div class="pop-wrap">
+      <span class="sync-chip" id="syncChip" role="status" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 12.5h7a3 3 0 0 0 .4-6 4 4 0 0 0-7.7-.9A3.4 3.4 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="lbl" id="syncText"></span></span>
+      <button class="top-btn" id="personaBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="personaMenu"></button>
+      <div class="pop persona-menu" id="personaMenu" role="menu" aria-label="בחירת פרסונה" hidden></div>
+    </div>
+    <button class="top-btn stop-read" id="stopReadTop" hidden aria-label="עצירת הקראה">■ <span class="lbl">עצירת הקראה</span></button>
+    <div class="pop-wrap">
+      <button class="top-btn a11y-btn" id="a11yBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11yPanel" aria-label="תפריט נגישות"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.6" r="1.6" fill="currentColor"/><path d="M6.5 9.3l5.5 1.2 5.5-1.2M12 10.5v3.6m0 0l-2.6 5m2.6-5l2.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">נגישות</span><span class="a11y-dot" id="a11yDot" aria-hidden="true" hidden></span></button>
+      <div class="pop a11y-panel" id="a11yPanel" role="dialog" aria-label="הגדרות נגישות" hidden>
+        <div class="pop-head"><b>נגישות</b><button class="x" id="a11yClose" aria-label="סגירת תפריט הנגישות">×</button></div>
+        <div class="a-sec"><div class="a-lbl" id="lblTheme">ערכת צבעים</div>
+          <div class="seg-ctl" role="group" aria-labelledby="lblTheme">
+            <button data-theme-set="auto" aria-pressed="true">◐ אוטומטי</button><button data-theme-set="light" aria-pressed="false">☀ יום</button><button data-theme-set="dark" aria-pressed="false">☾ לילה</button>
+          </div></div>
+        <div class="a-sec"><div class="a-lbl" id="lblSize">גודל טקסט</div>
+          <div class="step-ctl" role="group" aria-labelledby="lblSize">
+            <button id="zoomIn" aria-label="הגדלת טקסט">א+</button><button id="zoomReset" aria-label="החזרת גודל הטקסט ל-100%">100%</button><button id="zoomOut" aria-label="הקטנת טקסט">א−</button>
+          </div></div>
+        <div class="a-sec"><div class="a-lbl" id="lblRead">הקראת העמוד</div>
+          <div class="read-ctl" role="group" aria-labelledby="lblRead">
+            <button id="readBtn" aria-pressed="false">▶ הקראה</button><button id="pauseBtn" disabled>השהיה</button><button id="stopBtn" disabled>■ עצירה</button>
+          </div>
+          <div class="a-note" id="readNote"></div></div>
+        <div class="a-sec" id="a11yToggles"></div>
+        <div class="a-reset"><button class="link-btn" id="a11yReset">איפוס הגדרות נגישות</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="rail-wrap">
+    <div class="rail" id="rail"></div>
+    <div class="where" id="where" aria-live="polite"></div>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="outline" id="outline" aria-label="תוכן הלומדה"></nav>
+  <main id="main" tabindex="-1"></main>
+  <div class="site-foot" id="siteFoot"></div>
+</div>
+<footer class="pager" id="pager">
+  <div class="pager-in">
+    <button class="btn alt" id="prevBtn">הקודם</button>
+    <div class="hint" id="hint"></div>
+    <button class="btn" id="nextBtn">המשך</button>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   הגדרות ארגון – ה-CoE מעדכן כאן לפני פרסום באתר
+   ========================================================= */
+const CONFIG = {
+  org: 'יחידת ה-CoE AI-DLC הארגונית',
+  course: 'לומדת AI-DLC: מעבר לרמות 3 ו-4',
+  contact: 'coe-aidlc@your-org.example',
+  rulesRepo: 'git.your-org.example/coe/aidlc-rules',
+  slogan: 'הסוד להצלחה = "ניסיון, סקרנות ו-AI הם השילוב המנצח."',
+  version: 'גרסה 1.3 · אוקטובר 2026',
+  notice:'לשימוש פנימי בלבד · אין להוציא מהארגון',   // סימון סיווג לנתונים שמוצגים ומיוצאים
+  verified: 'אומת מול awslabs/aidlc-workflows 2.10.0 · 16.10.2026',
+  unit: 'יחידת CoE AI-DLC · מחלקת הפיתוח',
+  appVersion: '1.3',
+  saved: '17.10.2026 13:03',
+  storageKey: 'aidlc-lomda-v1',
+  sync: { enabled: true, url: 'api/', debounceMs: 1200, retryMs: 30000 }   // סנכרון לשרת הארגוני. בקובץ מקומי (file://) כבוי אוטומטית
+};
+
+/* ---------------- נתוני תוכן ----------------
+   אומת מול awslabs/aidlc-workflows גרסה 2.10.0 (README, docs/guide 00, 04, 06, 12, workflow-profiles) – 16.10.2026.
+   כל טענה שלא אומתה מסומנת ב-ui('...') ומוצגת כ-ⓘ "מידע מורחב ולא מאומת".
+*/
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ui = note => `<button type="button" class="vi" data-note="${esc(note)}" aria-label="מידע מורחב ולא מאומת: ${esc(note)}"></button>`;
+const quiz = id => `<div class="quiz" data-quiz="${id}"></div>`;
+const codeBox = txt => `<div class="code-box"><button class="copy" data-copy>העתקה</button><pre><code>${esc(txt)}</code></pre></div>`;
+const persona = () => PERSONAS[state.persona];
+
+const SOURCES = [
+  ['README הריפו','https://github.com/awslabs/aidlc-workflows','התקנה, כלים נתמכים, מספרי מפתח (גרסה 2.10.0)'],
+  ['Introduction','https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/00-introduction.md','מבנה, מצב ו-audit'],
+  ['Phases and Stages','https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/04-phases-and-stages.md','33 השלבים, Construction ושערי אימות'],
+  ['Agents','https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/06-agents.md','11 הסוכנים, הסוקרים וה-composer (תקציר דפי הסוכנים)'],
+  ['CLI Commands','https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/12-cli-commands.md','דגלים, ידע, חיישנים ולקחים'],
+  ['Workflow Profiles','https://awslabs.github.io/aidlc-workflows/guide/workflow-profiles/','11 הפרופילים ומספרי השלבים']
+];
+
+const PHASES = [
+  {name:'אתחול', range:'0.1–0.3', count:3,
+   what:'שלושה שלבים שרצים אוטומטית ובלי שער אישור: Workspace Scaffold, Workspace Detection ו-State Initialization. נוצרת תיקיית הרשומה של ה-intent וקובץ המצב aidlc-state.md.',
+   who:'אף אחד – זה קורה לבד בהפעלה הראשונה של /aidlc.'},
+  {name:'Ideation', range:'1.1–1.7', count:7,
+   what:'אימות היוזמה: Intent Capture, Market Research, Feasibility & Constraints, Scope Definition, Team Formation, Rough Mockups ו-Approval & Handoff. חלק מהשלבים מותנים, ופרופילים כמו bugfix ו-refactor מדלגים עליהם.',
+   who:'Product, Architect, Delivery ו-Design Agents.'},
+  {name:'Inception', range:'2.1–2.9', count:9,
+   what:'פירוט הדרישות: Reverse Engineering (רק בפרויקט קיים), Practices Discovery, Requirements Analysis, User Stories, Refined Mockups, Domain Design, Units Generation, Contract Design ו-Delivery Planning.',
+   who:'Product, Architect, Developer, Design, Delivery ו-Pipeline & Deploy Agents.'},
+  {name:'Construction', range:'3.1–3.7', count:7,
+   what:'בנייה: Functional Design, NFR Requirements, NFR Design, Infrastructure Design ו-Code Generation לכל יחידה, ואחר כך Build and Test ו-CI Pipeline פעם אחת בסוף.',
+   who:'Architect, AWS Platform, Developer, Quality ו-Pipeline & Deploy Agents.'},
+  {name:'Operation', range:'4.1–4.7', count:7,
+   what:'Deployment Pipeline, Environment Provisioning, Deployment Execution, Observability Setup, Incident Response, Performance Validation ו-Feedback & Optimization. כל השלבים מותנים, וב-MVP וב-PoC הפאזה כולה יכולה לרדת. שלב 4.7 מחזיר משוב ל-Ideation.',
+   who:'Pipeline & Deploy, AWS Platform, Operations ו-Quality Agents.'}
+];
+
+const ANATOMY = [
+  {t:'שאלות הבהרה', d:'הסוכן המוביל שואל שאלות. ב-Intent Capture, למשל, הנחות שנשארו פתוחות דורשות אישור מפורש לפני שהסקירה והשער רצים.'},
+  {t:'תוצרים', d:'הסוכן כותב את התוצרים לתיקיית ה-intent (aidlc/spaces/&lt;space&gt;/intents/…). בחלק מהשלבים סוכנים תומכים כותבים קובצי תרומה, והמוביל מאחד אותם.'},
+  {t:'חיישנים', d:'Sensors הם בדיקות דטרמיניסטיות שרצות אחרי כל כתיבה לתוצר. שישה מגיעים עם המערכת: claim-sources, required-sections, upstream-coverage, traceability, linter ו-type-check.'},
+  {t:'סקירה', d:'סוקר נפרד קורא את התוצר בלי לראות את התוכנית של מי שבנה אותו, ונותן ציון READY או NOT-READY. בסקירה advisory הממצאים מוצגים בשער; בסקירה adversarial הבונה מתקן והסוקר בודק שוב, עד 2 סבבים כברירת מחדל.'},
+  {t:'שער אישור', d:'את/ה מאשר/ת או מבקש/ת שינויים, וההחלטה נרשמת ב-audit. הסוקר לעולם לא חוסם – לאדם המילה האחרונה.'},
+  {t:'לקחים', d:'מהיומן של השלב (memory.md) עולים לקחים מועמדים, ואת/ה בוחר/ת מה לשמור. לקחים שאושרו נכתבים ל-memory/team.md או project.md ומשפיעים מה-workflow הבא.', note:'בתיעוד יש שני תיאורים לסדר: פרק Agents ממקם את הלקחים לפני שער האישור, ופרק CLI אחרי שהשלב אושר.'}
+];
+
+const PROFILES = [
+  {n:'Classic', c:18, d:'Standard', r:'advisory', use:'טקס בנוסח v1: Inception ו-Construction עם אישור לכל שלב, עד Build and Test', cmd:'/aidlc classic'},
+  {n:'Express', c:10, d:'Minimal', r:'ללא סקירה', use:'הדרך הקצרה מדרישות לקוד ובדיקות, כשהדרישות ברורות', cmd:'/aidlc express'},
+  {n:'Feature', c:33, d:'Standard', r:'לפי השלב', use:'פיצ\'ר ייצורי עם מחזור החיים המלא', cmd:'/aidlc feature'},
+  {n:'Enterprise', c:33, d:'Comprehensive', r:'לפי השלב', use:'עבודה מוסדרת או בסיכון גבוה, עם עקיבות מלאה', cmd:'/aidlc enterprise'},
+  {n:'MVP', c:23, d:'Standard', r:'לפי השלב', use:'אינקרמנט מוצר אמיתי ראשון, בלי פאזת Operation', cmd:'/aidlc mvp'},
+  {n:'Proof of concept', c:8, d:'Minimal', r:'advisory', use:'בדיקת היתכנות במסלול המימוש הקטן ביותר', cmd:'/aidlc poc'},
+  {n:'Bugfix', c:9, d:'Minimal', r:'advisory', use:'באג ידוע שצריך תיקון ממוקד ובדיקת רגרסיה', cmd:'/aidlc bugfix'},
+  {n:'Refactor', c:10, d:'Minimal', r:'לפי השלב', use:'שיפור קוד קיים בלי לשנות התנהגות', cmd:'/aidlc refactor'},
+  {n:'Infrastructure', c:13, d:'Standard', r:'לפי השלב', use:'סביבות, IaC, תשתיות פריסה או עבודת עלויות', cmd:'/aidlc infra'},
+  {n:'Security patch', c:10, d:'Minimal', r:'לפי השלב', use:'CVE או חולשה ממוקדת', cmd:'/aidlc security-patch'},
+  {n:'Workshop', c:26, d:'Standard', r:'advisory', use:'הדרכה או סשן קבוצתי בהנחיה', cmd:'/aidlc workshop'}
+];
+
+const AGENTS = [
+  ['Product Agent','דרישות, סיפורי משתמש, scope ומחקר שוק','Intent Capture, Requirements Analysis, User Stories'],
+  ['Design Agent','UX/UI, wireframes, עיצוב אינטראקציה ונגישות','Rough Mockups, Refined Mockups'],
+  ['Delivery Agent','הרכב הצוות, קיבולת ורצף האספקה','Team Formation, Delivery Planning'],
+  ['Architect Agent','Domain design, NFRs ופירוק לרכיבים – 10 שלבים, המעורבות הרחבה ביותר','Domain Design, Units Generation, Functional Design'],
+  ['AWS Platform Agent','תשתית AWS, CDK/CloudFormation ועלויות','Infrastructure Design, Environment Provisioning'],
+  ['Compliance Agent','רגולציה, סיווג מידע והערכת סיכונים','תומך בלבד, אין שלבים שהוא מוביל'],
+  ['DevSecOps Agent','Threat modeling, סריקות אבטחה ו-DevSecOps','תומך בלבד, אין שלבים שהוא מוביל'],
+  ['Developer Agent','מימוש קוד וניתוח קוד קיים','Reverse Engineering, Code Generation'],
+  ['Quality Agent','אסטרטגיית בדיקות, יצירת בדיקות וביצועים','Build and Test, Performance Validation'],
+  ['Pipeline & Deploy Agent','CI/CD, אסטרטגיית פריסה ו-rollback','Practices Discovery, CI Pipeline, Deployment'],
+  ['Operations Agent','Observability, תקלות, SLO ומשוב','Observability Setup, Incident Response, Feedback'],
+  ['product-lead (סוקר)','סוקר דרישות, סיפורים ו-mockups','לא מייצר תוצרים'],
+  ['architecture-reviewer (סוקר)','סוקר עיצוב טכני ו-Code Generation','לא מייצר תוצרים'],
+  ['composer','מציע מסלול שלבים מותאם לפי הערכת אי-הוודאות של המשימה','/aidlc compose']
+];
+
+const PERSONAS = {
+  pm: {name:'מנהל/ת מוצר', short:'PO/PM', desc:'Intent, דרישות וסיפורי משתמש',
+    agent:'Product Agent', phases:'Ideation, Inception',
+    change:'במקום מסמך דרישות ארוך את/ה מנסח/ת intent ברור, עונה לשאלות הסוכן ומאשר/ת או דוחה את הדרישות וסיפורי המשתמש שהוא מייצר. האחריות על "מה ולמה" נשארת אצלך; העבודה הידנית עוברת לסוכן.',
+    l3:['לפתוח עבודה ב-/aidlc &lt;תיאור&gt; ולאשר את הפרופיל שהמערכת מציעה','לאשר במפורש הנחות שנשארו פתוחות ב-Intent Capture','לסקור Requirements Analysis ו-User Stories יחד עם ממצאי הסוקר product-lead','לאשר או לבקש שינויים בשער, עם נימוק כתוב'],
+    l4:['להריץ Ideation מלא: Market Research, Feasibility ו-Scope Definition',`לנסח קריטריוני קבלה שיהפכו לבדיקות ב-Build and Test ${ui('התיעוד מתאר את ה-Quality Agent כמי שמגדיר בדיקות ושערי איכות, אבל לא מתאר המרה אוטומטית של קריטריוני קבלה שכתב ה-PO לבדיקות.')}`,'להחליט מתי עבודה עוברת לפרופיל Feature או Enterprise','לקרוא את תוצרי Feedback & Optimization (4.7) ולפתוח מהם מחזור חדש'],
+    ex:'קחו feature אמיתי מה-backlog, נסחו אותו כ-intent והעבירו אותו עד סוף Inception.',
+    cert:'intent שעבר Inception בלי יותר משני סבבי בקשת שינויים.',
+    quiz:{q:'הסוכן הציג סיפורי משתמש שחסר בהם קריטריון קבלה מרכזי. מה עושים בשער?',opts:['מאשרים ומתקנים אחר כך בקוד','מבקשים שינוי ומסבירים בדיוק מה חסר','מדלגים לשלב הבא ומעדכנים את הצוות'],a:1,why:'השער הוא המקום לתקן. מה שעובר אותו הופך לבסיס לשלבים הבאים, ובין פאזות רץ גם שער אימות שבודק שכל דרישה ממופה לסיפור.'}},
+  ux: {name:'מעצב/ת UX', short:'UX', desc:'Mockups, זרימות ו-design system',
+    agent:'Design Agent', phases:'Ideation, Inception',
+    change:'את/ה מכוונ/ת את הסוכן בעקרונות העיצוב ומאשר/ת את ה-mockups והזרימות שהוא מציע. ברמה 4 ה-design system הופך לידע של הצוות, כך שכל intent חדש יורש אותו.',
+    l3:['לסקור Rough Mockups (1.6) ו-Refined Mockups (2.5)','לקרוא את ממצאי הסוקר product-lead על ה-mockups','לבקש שינוי כשהצעה סותרת את ה-design system'],
+    l4:['להוסיף את ה-design system לידע של הסוכן: aidlc/knowledge/aidlc-design-agent/','להגדיר כללי נגישות כחלק מהידע הארגוני',`למדוד כמה הצעות עיצוב עוברות בשער בסבב הראשון ${ui('מדד מוצע של ה-CoE; לא חלק מהתיעוד.')}`],
+    ex:'קחו זרימת מסך אחת והעבירו אותה מ-intent ועד אישור Refined Mockups.',
+    cert:'קובץ ידע עיצובי שאושר על ידי ה-CoE ונמצא בשימוש בפיילוט.',
+    quiz:{q:'איך מוודאים שכל intent חדש יורש את ה-design system בלי להזכיר אותו כל פעם?',opts:['עורכים את קובץ הסוכן שמגיע עם המערכת','מוסיפים אותו לתיקיית הידע aidlc/knowledge/aidlc-design-agent/','מדביקים אותו בתחילת כל שיחה'],a:1,why:'ידע הצוות נטען לסוכן בכל workflow. את קובצי הסוכנים שמגיעים עם המערכת לא עורכים, כי הם נדרסים בכל שדרוג.'}},
+  arch: {name:'ארכיטקט/ית', short:'Architect', desc:'Domain design, NFRs ויחידות',
+    agent:'Architect Agent, AWS Platform Agent', phases:'Ideation, Inception, Construction',
+    change:'את/ה מאשר/ת את העיצוב, הדרישות הלא פונקציונליות והפירוק ליחידות, וקובע/ת את הכללים שהסוכנים עובדים לפיהם. ברמה 4 ההחלטות שלך הופכות לכללים ולידע של הצוות.',
+    l3:['לאשר Domain Design, Units Generation ו-Contract Design','להבין walking skeleton: ה-Bolt הראשון, שהשער שלו נפתח בשלב הראשון של Construction','לקרוא את ממצאי הסוקר architecture-reviewer'],
+    l4:['לכתוב כללים ל-memory/team.md ולהזין את לולאת הלמידה','להחליט בין stage-major (ברירת המחדל) ל-unit-major, ומתי לאפשר Code Generation מקבילי','להוביל עבודה בפרופיל infra','להשתמש ב-/aidlc compose לעבודה שלא מתאימה לפרופיל קיים'],
+    ex:'פרקו מערכת קיימת ליחידות, עם walking skeleton מאושר לפני שממשיכים.',
+    cert:'סט כללים אחד שעבר ל-CoE ונמצא בשימוש בשני צוותים.',
+    quiz:{q:'מה סדר העבודה ברירת המחדל ב-Construction?',opts:['stage-major: כל שלב רץ לכל היחידות, ואז השלב הבא','unit-major: יחידה אחת מקצה לקצה, ואז הבאה','כל השלבים לכל היחידות במקביל'],a:0,why:'stage-major הוא ברירת המחדל. unit-major הוא בחירה מפורשת, והוא מבטל ריצה מקבילית אבל שומר שער לכל שלב.'}},
+  dev: {name:'מפתח/ת', short:'Developer', desc:'פרופילים, קוד שנוצר ואוטונומיה',
+    agent:'Developer Agent', phases:'Inception, Construction',
+    change:'את/ה בוחר/ת פרופיל, בודק/ת את הקוד שנוצר, מחליט/ה כמה אוטונומיה לתת ומאשר/ת לקחים. פחות הקלדה, יותר החלטות – ואחריות מלאה על מה שמגיע לייצור.',
+    l3:['לבחור פרופיל נכון: express, bugfix, refactor או classic','לסקור קוד שנוצר כמו קוד של עמית','להמשיך עבודה קיימת עם /aidlc (בחירה בין המשך, חזרה על שלב, קפיצה או התחלה מחדש)','להריץ שלב בודד עם /aidlc --stage &lt;slug&gt; --single'],
+    l4:['להחליט ב-ladder prompt אם להמשיך את Construction באופן אוטונומי או לעצור בכל שלב','לטפל בכשל Code Generation: retry, skip או abort','לאשר לקחים מתוך יומן השלב','להשתמש ב-compose ובדגלים --depth ו---test-strategy'],
+    ex:'Bugfix אחד, Refactor אחד ו-Feature אחד, כל אחד מקצה לקצה.',
+    cert:'שלושה intents שהגיעו לייצור עם audit מלא.',
+    quiz:{q:'יש באג ידוע בזמן הקצוב של ההתחברות. איזה פרופיל?',opts:['Feature','Bugfix','Enterprise','Workshop'],a:1,why:'Bugfix מיועד לתיקון ממוקד ובדיקת רגרסיה, עם מספר שלבים קטן וסקירה advisory.'}},
+  qa: {name:'QA', short:'QA', desc:'אסטרטגיית בדיקות ואימות',
+    agent:'Quality Agent', phases:'Inception, Construction, Operation',
+    change:'את/ה קובע/ת כמה בודקים ואיך, ומאמת/ת שהשלב Build and Test באמת מוכיח את הדרישות. ברמה 4 האיכות נבדקת ברציפות דרך חיישנים ו-Performance Validation.',
+    l3:['לבחור test strategy: Minimal (בדיקה אחת לכל דרישה, כ-5 עד 15), Standard (5 עד 8 לכל רכיב, unit ו-integration) או Comprehensive (10 עד 15 לכל רכיב, כל הסוגים)','לאמת את שלב Build and Test (3.6)','לקרוא ממצאי סוקרים ולהחליט מה חוסם'],
+    l4:[`לעקוב אחרי תוצאות החיישנים ולהגדיר אילו מהם חוסמים בשער ${ui('התיעוד מתאר בדיקה של חיישנים חוסמים בכניסה לשער, אבל לא אימתתי איך מגדירים חיישן כחוסם.')}`,'להוביל Performance Validation (4.6)','לקבוע ברירת מחדל לאסטרטגיית הבדיקות לכל פרופיל ביחידה'],
+    ex:'קחו intent קיים, הריצו אותו עם --test-strategy comprehensive והשוו את התוצאות.',
+    cert:'אסטרטגיית בדיקות לפרופיל Feature שאומצה כברירת מחדל ביחידה.',
+    quiz:{q:'רוצים בדיקות מקיפות יותר ל-intent בפרופיל Feature, בלי להחליף פרופיל. מה עושים?',opts:['עוברים ל-Enterprise','מוסיפים --test-strategy comprehensive','מכבים את הסוקרים'],a:1,why:'הדגל משנה את אסטרטגיית הבדיקות בלי להחליף פרופיל, ונרשם ב-audit כ-TEST_STRATEGY_CHANGED.'}},
+  ops: {name:'DevOps / Platform', short:'DevOps', desc:'התקנה, CI/CD ו-Operation',
+    agent:'Pipeline & Deploy Agent, Operations Agent', phases:'Inception, Construction, Operation',
+    change:'את/ה מתקין/ה ומתחזק/ת את AI-DLC בסביבה, ומחבר/ת אותו ל-pipeline ולניטור. ברמה 4 את/ה אחראי/ת שהמשוב מהייצור יחזור לסוכנים ולא ייתקע בטיקטים.',
+    l3:['להתקין עם aidlc config --harness &lt;כלי&gt; ולבדוק עם aidlc doctor','לנעול גרסה ולהתקין ממראה פנימי לפי מדריך Install and Lifecycle','להוביל Practices Discovery ו-Deployment Pipeline'],
+    l4:['להקים CI Pipeline (3.7) ולחבר את החיישנים','להפעיל את Operation במלואה: Observability, Incident Response','להזרים את Feedback & Optimization חזרה ל-Ideation'],
+    ex:'הריצו intent בפרופיל infra שמקים סביבה ו-pipeline.',
+    cert:'pipeline ייצורי מחובר לפיילוט, עם תוצאות חיישנים.',
+    quiz:{q:'איזה פרופיל מתאים להקמת סביבת staging ב-IaC?',opts:['Infrastructure','MVP','Refactor'],a:0,why:'Infrastructure מיועד לסביבות, IaC ותשתיות פריסה.'}},
+  sec: {name:'אבטחה ו-Compliance', short:'Security', desc:'רגולציה, audit וחיישנים',
+    agent:'DevSecOps Agent, Compliance Agent', phases:'Ideation עד Operation',
+    change:'שני הסוכנים שלך תומכים בלבד – הם משתתפים בשלבים שאחרים מובילים. לכן העבודה שלך היא להכניס את דרישות הרגולציה והאבטחה לידע ולכללים, ולבדוק את ה-audit במקום לרדוף אחרי תיעוד.',
+    l3:['לקרוא את ה-audit של intent ולהבין מי אישר מה','לקבוע מתי פרופיל Enterprise הוא חובה','לטפל ב-CVE בפרופיל security-patch'],
+    l4:['להוסיף דרישות רגולציה לידע של aidlc-compliance-agent ו-aidlc-devsecops-agent','לוודא שעקיפת חיישן חוסם נעשית רק בהחלטה אנושית מתועדת – ובמצב אוטונומי היא לא אפשרית',`לבדוק התנגשויות בין כללי הצוות למדיניות הארגונית ב-aidlc --doctor ${ui('ה-doctor מדווח על חפיפה בין כללי צוות ל-org policy, אבל לא אימתתי איך מגדירים את שכבת ה-org policy.')}`],
+    ex:'Security patch אחד ו-intent אחד בפרופיל Enterprise.',
+    cert:'מדיניות פרופילים לפי סיווג מידע, כתובה כידע וככללים.',
+    quiz:{q:'התגלה CVE בספרייה. מה המסלול הנכון?',opts:['Security patch','Enterprise','Proof of concept'],a:0,why:'Security patch נועד לחולשה ממוקדת. Enterprise מתאים לעבודה מוסדרת רחבה.'}},
+  lead: {name:'ראש צוות / Delivery', short:'Delivery', desc:'יחידות, Bolts ואוטונומיה',
+    agent:'Delivery Agent', phases:'Ideation, Inception',
+    change:'את/ה מתכנן/ת את היחידות וה-Bolts, ומחליט/ה כמה אוטונומיה לתת לסוכנים. ברמה 4 את/ה מנהל/ת כמה צוותים על אותו intent ומודד/ת תוצאות.',
+    l3:['לאשר Team Formation ו-Delivery Planning (bolt-plan)','לעקוב אחרי ההתקדמות עם /aidlc --status','להבין שערי אימות בין פאזות'],
+    l4:['לקבוע מדיניות צוות ל-ladder prompt: אוטונומי או שער בכל שלב','להוביל Multi-Team Construction: --claim, unit publish, pin, gate ו-land','להפיק דוחות עם /aidlc-replay ו-/aidlc-outcomes-pack',`למדוד זמן מ-intent לייצור ${ui('מדד מוצע של ה-CoE; לא חלק מהתיעוד.')}`],
+    ex:'ספרינט אחד שבו כל העבודה החדשה עוברת דרך AI-DLC.',
+    cert:'דוח ספרינט עם מדדי ה-CoE ו-OUTCOMES.md.',
+    quiz:{q:'מה עושה ה-ladder prompt?',opts:['מחליט פעם אחת אם להמשיך את Construction באופן אוטונומי או לעצור לשער בכל שלב','בוחר את מודל ה-AI','קובע את מספר הבדיקות'],a:0,why:'הוא מופיע פעם אחת אחרי שער ה-walking skeleton, והתשובה נשמרת ב-aidlc-state.md כ-Construction Autonomy Mode.'}},
+  exec: {name:'הנהלה וספונסרים', short:'הנהלה', desc:'מדדים ואישור מעבר רמה',
+    agent:'אין – צורכים דוחות', phases:'—',
+    change:'את/ה לא מפעיל/ה סוכנים. התפקיד שלך הוא לבקש את המדדים הנכונים, להבין מה ה-audit מוכיח, ולאשר מעבר רמה רק על סמך נתונים.',
+    l3:['להבין מה ההבדל בין רמה 3 לרמה 4','לדעת אילו מדדים לבקש מה-CoE','לקרוא דוח OUTCOMES.md של intent'],
+    l4:[`לאשר מעבר לרמה 4 לפי מדדים בשני ספרינטים רצופים ${ui('הסף של שני ספרינטים הוא הצעת ה-CoE.')}`,'לוודא שפאזת Operation ומשוב אכן פועלים','לממן ולתעדף את צוות ה-CoE'],
+    ex:'השתתפו בסקירת פיילוט אחת של ה-CoE.',
+    cert:'אישור מתועד על מעבר רמה של יחידה אחת.',
+    quiz:{q:'איזו ראיה מצדיקה הכרזה על יחידה ברמה 4?',opts:['כל המפתחים קיבלו רישיון לכלי AI','מדדים שהתקיימו לאורך זמן, כולל Operation ומשוב','הצוות סיים את הלומדה'],a:1,why:'רמה היא התנהגות מדודה לאורך זמן, לא רכישה ולא הדרכה.'}},
+  coe: {name:'צוות ה-CoE', short:'CoE', desc:'התקנה, הנחיה והרחבת ה-workflow',
+    agent:'כל הסוכנים', phases:'כל הפאזות',
+    change:'את/ה הבעלים של הגרסה, הידע והכללים הארגוניים, ושל ההחלטה על מעבר רמה. ברמה 4 את/ה גם מרחיב/ה את ה-workflow עצמו: שלבים, סוכנים, scopes, חיישנים ו-plugins.',
+    l3:['לנעול גרסה ולהפיץ התקנה ממראה פנימי','להנחות Workshop Mode ו-Multi-Team Construction','לאבחן תקלות עם aidlc doctor ו---doctor --export'],
+    l4:['להרחיב את ה-workflow לפי Harness Engineer Guide: שלבים, סוכנים, כללים, חיישנים וידע','לנהל plugins: /aidlc plugin list, select ו-sync','להקים space לכל צוות עם /aidlc space-create'],
+    ex:'הנחו סדנת Workshop לצוות פיילוט.',
+    cert:'plugin, scope או חיישן ארגוני אחד שנמצא בשימוש בשתי יחידות לפחות.',
+    quiz:{q:'צוות צריך שלב בדיקת נגישות שאין ב-workflow. מה עושה ה-CoE?',opts:['מבקש מהצוות להזכיר לסוכן בכל פעם','מוסיף שלב או plugin לפי Harness Engineer Guide','מחכה לגרסה הבאה של AWS'],a:1,why:'ה-workflow בנוי להרחבה בלי קוד: שלבים, סוכנים, scopes, כללים, חיישנים וידע.'}}
+};
+
+const QUIZ = {
+  c1a:{q:'מה קורה בשער האישור בסוף שלב?',opts:['הסוכן ממשיך לבד אם אין שגיאות','אדם מאשר את התוצר או מבקש שינויים, וההחלטה נרשמת','השער קיים רק בפרופיל Enterprise'],a:1,why:'AI-DLC בנוי על אישור אנושי: ה-AI מציע, אדם מאשר, וכל החלטה נרשמת ב-audit.'},
+  c1b:{q:'כמה שלבים יש ב-workflow המלא, ובכמה פאזות?',opts:['18 שלבים בשלוש פאזות','33 שלבים בחמש פאזות','11 שלבים בארבע פאזות'],a:1,why:'אתחול, Ideation, Inception, Construction ו-Operation – 33 שלבים. כל פרופיל מריץ חלק מהם.'},
+  c1c:{q:'לפי הגדרת ה-CoE, מה מבדיל בין רמה 4 לרמה 3?',opts:['החלפת כלי הקוד','מחזור חיים מלא כולל Operation, אוטונומיה מבוקרת וידע ארגוני','כתיבת יותר בדיקות יחידה'],a:1,why:'ברמה 3 האדם מאשר כל שלב. ברמה 4 ה-AI מוביל את המחזור, והאדם מנהל דרך ידע, כללים, חיישנים ושערים מרכזיים.'},
+  s1:{q:'תרחיש: תיקון באג ידוע בתהליך ההתחברות.',opts:['Bugfix','Feature','Workshop','MVP'],a:0,why:'באג ידוע ותיקון ממוקד – Bugfix.'},
+  s2:{q:'תרחיש: שירות אישורי תשלום במערכת מוסדרת.',opts:['Express','Classic','Enterprise','Proof of concept'],a:2,why:'רגולציה וסיכון גבוה – Enterprise, כל 33 השלבים בעומק Comprehensive.'},
+  s3:{q:'תרחיש: לבדוק מהר אם ספרייה חדשה בכלל עובדת אצלנו.',opts:['Feature','Proof of concept','Infrastructure','Refactor'],a:1,why:'השאלה היא היתכנות – PoC. התוצר הוא ראיה להחלטה, לא קוד לייצור.'},
+  s4:{q:'תרחיש: פיצ\'ר חיפוש חדש לייצור, כולל ניטור ומשוב.',opts:['Express','MVP','Feature','Bugfix'],a:2,why:'פיצ\'ר ייצורי עם מחזור מלא כולל Operation – Feature. ב-MVP פאזת Operation יורדת.'},
+  s5:{q:'תרחיש: הקמת סביבת staging ב-IaC.',opts:['Infrastructure','Security patch','Classic','Workshop'],a:0,why:'סביבות ו-IaC – Infrastructure.'},
+  c2a:{q:'איפה נשמר ה-scope והשלב הנוכחי של העבודה?',opts:['בהיסטוריית הצ\'אט','בקובץ aidlc-state.md של ה-intent','בהודעת ה-commit'],a:1,why:'קובץ המצב מאפשר להמשיך ב-session חדש. /aidlc בלי פרמטרים קורא אותו ומציע להמשיך.'},
+  c2b:{q:'מה קורה ב-Construction כש-Code Generation של יחידה נכשל, גם במצב אוטונומי?',opts:['הסוכן ממשיך ליחידה הבאה','העבודה נעצרת ומוצעות האפשרויות retry, skip או abort','הכשל נרשם ומטופל רק בסוף'],a:1,why:'כשלים תמיד עוצרים את Construction, גם כשניתנה אוטונומיה.'}
+};
+
+/* ---------------- פרקים ושלבים ---------------- */
+const CHAPTERS = [
+ {id:'c1', name:'המדריך המקוצר', time:'כ-20 דקות', desc:'מה זה AI-DLC, חמש הפאזות ומה המשמעות של רמות 3 ו-4.', steps:[
+  {id:'c1-1', title:'מה זה AI-DLC', body:()=>`
+    <p class="lead">AI-DLC (AI-Driven Development Life Cycle) היא מתודולוגיה של AWS שמארגנת פיתוח בעזרת AI לפאזות קבועות ועקיבות – כשאדם מאשר כל החלטה קריטית.</p>
+    <p>זה לא עוזר שמשלים שורות קוד. זה מחזור חיים שלם: מהרעיון, דרך דרישות ועיצוב, קוד ובדיקות, ועד פריסה ותפעול. הסוכנים עושים את רוב העבודה; הצוות מחליט.</p>
+    <div class="table-scroll"><table><thead><tr><th>במספרים (גרסה 2.10)</th><th></th></tr></thead><tbody>
+    <tr><td>פאזות ושלבים</td><td>5 פאזות, 33 שלבים</td></tr>
+    <tr><td>סוכנים</td><td>14: אחד-עשר מומחי תחום, 2 סוקרים ו-composer</td></tr>
+    <tr><td>פרופילי עבודה</td><td>11</td></tr>
+    <tr><td>כלים נתמכים</td><td>Claude Code, Kiro CLI, Kiro IDE, Codex CLI, Cursor, opencode, GitHub Copilot</td></tr>
+    </tbody></table></div>
+    <div class="note coe"><b>למה ה-CoE מוביל את זה</b>בלי שפה ותהליך משותפים, כל צוות משתמש ב-AI אחרת והתוצאות לא ניתנות להשוואה. הלומדה הזו היא הבסיס המשותף.</div>`},
+  {id:'c1-2', title:'ארבעה עקרונות', body:()=>`
+    <p class="lead">ארבעה עקרונות מסבירים כמעט כל החלטה ב-workflow.</p>
+    <div class="table-scroll"><table><thead><tr><th>עיקרון</th><th>מה זה אומר בפועל</th></tr></thead><tbody>
+    <tr><td><b>אדם בלולאה</b></td><td>ה-AI מציע, אדם מאשר. כמעט כל שלב נגמר בשער אישור.</td></tr>
+    <tr><td><b>הכול מתועד</b></td><td>תוצרים, מצב ו-audit נשמרים בתיקיית ה-intent – לא נשארים בצ'אט.</td></tr>
+    <tr><td><b>אדפטיבי</b></td><td>לא כל עבודה עוברת את כל 33 השלבים. פרופיל (scope) קובע אילו שלבים ובאיזה עומק.</td></tr>
+    <tr><td><b>ליבה אחת, כלים רבים</b></td><td>אותו מנוע רץ בכל הכלים הנתמכים, כך שהצוות לא נעול על כלי אחד.</td></tr>
+    </tbody></table></div>
+    <p>הגישה היא "Small Mob, Broad Agents": מעט סוכנים רחבים במקום הרבה מומחים צרים, כמו צוות קטן של 3–5 אנשים שמכסה פיצ'ר שלם.</p>`},
+  {id:'c1-3', title:'חמש הפאזות', body:()=>`
+    <p class="lead">33 השלבים מחולקים לחמש פאזות. לחצו על פאזה כדי לראות מה קורה בה.</p>
+    <div class="phases" role="group" aria-label="פאזות">${PHASES.map((p,i)=>`<button class="phase-btn" data-phase="${i}" aria-pressed="${i===0}"><span class="pn">${p.name}</span><span class="pr">${p.range}</span><span class="bar"></span></button>`).join('')}</div>
+    <div class="panel" id="phasePanel"></div>
+    <p>הפאזות רצות לפי הסדר. בין פאזה לפאזה רץ שער אימות שבודק עקיבות – למשל שכל דרישה ממופה לסיפור – לפני שהשלבים הבאים נבנים עליה.</p>`,
+    after:el=>{ const show=i=>{ const p=PHASES[i]; el.querySelector('#phasePanel').innerHTML=`<h4>${p.name} · שלבים ${p.range} (${p.count})</h4><p>${p.what}</p><p style="margin:0;color:var(--muted)">מי מעורב: ${p.who}</p>`; el.querySelectorAll('[data-phase]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.phase==i)); }; show(0); el.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>show(+b.dataset.phase)); }},
+  {id:'c1-4', title:'התפקיד שלך משתנה', body:()=>{ const p=persona(); return `
+    <p class="lead">בכל התפקידים אותו מעבר: מ"מבצעים" ל"מכוונים ומאשרים".</p>
+    ${p?`<div class="note"><b>בתור ${p.name}</b>${p.change}<br><span style="color:var(--muted)">הסוכן שמולו תעבוד/י: ${p.agent} · פאזות עיקריות: ${p.phases}</span></div>`:''}
+    <div class="table-scroll"><table><thead><tr><th>פרסונה ${ui('השיוך בין תפקיד בארגון לסוכן הוא פרשנות של ה-CoE. התיעוד מגדיר את הסוכנים ואת השלבים שהם מובילים, לא את התפקידים בארגון.')}</th><th>סוכן AI-DLC</th><th>פאזות עיקריות</th></tr></thead><tbody>
+    ${Object.entries(PERSONAS).map(([k,v])=>`<tr${k===state.persona?' style="background:var(--accent-soft)"':''}><td>${v.name}</td><td>${v.agent}</td><td>${v.phases}</td></tr>`).join('')}
+    </tbody></table></div>`;}},
+  {id:'c1-5', title:'רמות 3 ו-4', body:()=>`
+    <p class="lead">רמה 3: ה-AI מציע, האדם מאשר בכל שער. רמה 4: ה-AI מוביל את המחזור כולו, כולל תפעול, והאדם מנהל דרך ידע, כללים, חיישנים ושערים מרכזיים. ${ui('אין ל-AWS מודל רמות רשמי ל-AI-DLC. זו הגדרה שה-CoE הציע על בסיס מודלי בשלות כלליים של AI-SDLC, ויש לאשר אותה בארגון.')}</p>
+    <div class="table-scroll"><table><thead><tr><th>ממד</th><th>רמה 3 · AI-assisted</th><th>רמה 4 · AI-native</th></tr></thead><tbody>
+    <tr><td>מי מוביל</td><td>האדם, ה-AI מציע תוצרים</td><td>ה-AI, האדם מגדיר כוונה ומאשר בשערים מרכזיים</td></tr>
+    <tr><td>פרופילים</td><td>classic, express, bugfix, mvp</td><td>feature, enterprise, infra, compose</td></tr>
+    <tr><td>פאזות</td><td>Inception ו-Construction</td><td>כל 33 השלבים, כולל Operation ומשוב</td></tr>
+    <tr><td>Construction</td><td>שער אחרי כל שלב</td><td>מצב אוטונומי אחרי walking skeleton, וריצה מקבילית של יחידות</td></tr>
+    <tr><td>איכות</td><td>סקירה advisory</td><td>סקירה adversarial וחיישנים חוסמים</td></tr>
+    <tr><td>ידע</td><td>ברירות המחדל של המערכת</td><td>ידע צוות לכל סוכן, כללים נלמדים ו-plugins ארגוניים</td></tr>
+    </tbody></table></div>`},
+  {id:'c1-6', title:'בדיקת ידע', quiz:['c1a','c1b','c1c'], body:()=>`
+    <p class="lead">שלוש שאלות לסיום הפרק המקוצר. אפשר לנסות שוב עד שעונים נכון.</p>
+    ${quiz('c1a')}${quiz('c1b')}${quiz('c1c')}`}
+ ]},
+ {id:'c2', name:'המדריך המלא', time:'כ-60 דקות', desc:'התקנה, מבנה הקבצים, מה קורה בתוך שלב, פרופילים, Construction, סוכנים וידע.', steps:[
+  {id:'c2-1', title:'התקנה והרצה ראשונה', body:()=>`
+    <p class="lead">מגרסה 2 ההתקנה היא פקודה אחת שמוסיפה את הפקודה aidlc, ואז מגדירים כל פרויקט פעם אחת לכלי שלכם.</p>
+    <p>macOS, Linux או WSL:</p>
+    ${codeBox('curl -fsSL https://github.com/awslabs/aidlc-workflows/releases/latest/download/install.sh | sh')}
+    <p>Windows PowerShell (חלון רגיל, לא כמנהל):</p>
+    ${codeBox('irm https://github.com/awslabs/aidlc-workflows/releases/latest/download/install.ps1 | iex')}
+    <p>הגדרת הפרויקט ובדיקת תקינות, מתיקיית השורש שלו:</p>
+    ${codeBox('cd /path/to/your-project\naidlc config --harness claude\naidlc doctor')}
+    <p>במקום <code>claude</code> אפשר <code>kiro</code>, <code>kiro-ide</code>, <code>codex</code>, <code>cursor</code>, <code>opencode</code> או <code>copilot</code>. אחר כך פותחים את הכלי ומתארים את העבודה:</p>
+    ${codeBox('/aidlc Fix the login timeout bug')}
+    <p>ב-Codex CLI הפקודה היא <code>$aidlc</code>. אם אין פרופיל מוגדר ואין התאמה, ברירת המחדל היא classic.</p>
+    <div class="note coe"><b>בארגון שלנו</b>אל תתקינו ישירות מ-GitHub. השתמשו בגרסה הנעולה ובמראה הפנימי של ה-CoE: <code>${esc(CONFIG.rulesRepo)}</code>. מדריך Install and Lifecycle בתיעוד מסביר נעילת גרסה, התקנה בלי רשת ושימוש במראה.</div>`},
+  {id:'c2-2', title:'מבנה הקבצים', body:()=>`
+    <p class="lead">כל העבודה נשמרת תחת התיקייה aidlc בפרויקט: spaces לצוותים, ובתוכם intent לכל יחידת עבודה.</p>
+    ${codeBox('aidlc/\n└── spaces/<space>/\n    ├── memory/          # team.md, project.md – כללים ולקחים\n    ├── knowledge/       # ידע ומסמכים של הצוות\n    ├── codekb/          # ידע על הקוד מ-Reverse Engineering\n    └── intents/<YYMMDD>-<label>/\n        ├── aidlc-state.md   # scope, שלב נוכחי, הגדרות\n        ├── audit/           # כל החלטה ואירוע\n        ├── inception/ ...   # תוצרים לכל פאזה שרצה\n        └── verification/')}
+    <div class="table-scroll"><table><thead><tr><th>מה</th><th>למה זה חשוב</th></tr></thead><tbody>
+    <tr><td><code>aidlc-state.md</code></td><td>שומר את ה-scope, השלב הנוכחי ואת מצב האוטונומיה. /aidlc בלי פרמטרים קורא אותו ומציע להמשיך, לחזור על שלב, לקפוץ או להתחיל מחדש.</td></tr>
+    <tr><td><code>audit/</code></td><td>כל החלטה נרשמת, כך שאפשר לדעת מי אישר מה ומתי. זו הראיה לבשלות ולעמידה ברגולציה.</td></tr>
+    <tr><td><code>memory/</code></td><td>כללים ולקחים שהצוות אישר. משפיעים על ה-workflows הבאים.</td></tr>
+    <tr><td><code>/aidlc --status</code></td><td>תמונת מצב לקריאה בלבד: פאזה, שלב, התקדמות ו-scope.</td></tr>
+    </tbody></table></div>`},
+  {id:'c2-3', title:'מה קורה בתוך שלב', body:()=>`
+    <p class="lead">רוב השלבים עוברים את אותו מסלול. לחצו על כל חלק. ${ui('הסדר כאן הוא מודל הוראה שבנה ה-CoE מפרקי Phases, Agents ו-CLI. הסדר המדויק תלוי בסוג השלב (inline, subagent, pipeline או mob) ובשאלה אם מוגדר לו סוקר.')}</p>
+    <div class="anat" role="group" aria-label="חלקי השלב">${ANATOMY.map((a,i)=>`<button data-anat="${i}" aria-pressed="${i===0}">${a.t}</button>`).join('')}</div>
+    <div class="anat-panel" id="anatPanel"></div>
+    <div class="note"><b>הכלל הכי חשוב</b>שער אישור הוא החלטה, לא טקס. אם לא קראתם את התוצר – אל תאשרו.</div>`,
+    after:el=>{ const show=i=>{ const a=ANATOMY[i]; el.querySelector('#anatPanel').innerHTML=`<b>${a.t}</b><p style="margin:4px 0 0">${a.d}${a.note?' '+ui(a.note):''}</p>`; el.querySelectorAll('[data-anat]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.anat==i)); }; show(0); el.querySelectorAll('[data-anat]').forEach(b=>b.onclick=()=>show(+b.dataset.anat)); }},
+  {id:'c2-4', title:'פרופילי עבודה', body:()=>`
+    <p class="lead">פרופיל (scope) קובע אילו שלבים רצים, באיזה עומק ואיזו סקירה. סננו לפי העומק:</p>
+    <div class="chips" role="group" aria-label="סינון לפי עומק">${['הכול','Minimal','Standard','Comprehensive'].map((d,i)=>`<button class="chip" data-depth="${d}" aria-pressed="${i===0}">${d}</button>`).join('')}</div>
+    <div class="table-scroll"><table><thead><tr><th>פרופיל</th><th>מתאים ל</th><th>שלבים ${ui('מספרי השלבים לקוחים מדף Workflow Profiles. בפרויקט חדש (greenfield) Reverse Engineering לא רץ, ולכן המספר בפועל יכול להיות נמוך באחד – בפרק CLI, למשל, bugfix מוצג כ-8 מתוך 33.')}</th><th>עומק</th><th>סקירה</th><th>פקודה</th></tr></thead><tbody id="profRows">
+    ${PROFILES.map(p=>`<tr data-d="${p.d}"><td><b>${p.n}</b></td><td>${p.use}</td><td class="num">${p.c} / 33</td><td>${p.d}</td><td>${p.r}</td><td><code>${p.cmd}</code></td></tr>`).join('')}
+    </tbody></table></div>
+    <p>לא חייבים לזכור את הטבלה: מתארים את העבודה, והמערכת מציעה פרופיל עם מספר השלבים והשערים, ומחכה לאישור. תיאור עשיר או לא מוכר מקבל הצעה ל-compose.</p>`,
+    after:el=>{ el.querySelectorAll('[data-depth]').forEach(b=>b.onclick=()=>{ el.querySelectorAll('[data-depth]').forEach(x=>x.setAttribute('aria-pressed', x===b)); el.querySelectorAll('#profRows tr').forEach(r=>r.classList.toggle('dim', b.dataset.depth!=='הכול' && r.dataset.d!==b.dataset.depth)); }); }},
+  {id:'c2-5', title:'כוונון ופקודות שימושיות', body:()=>`
+    <p class="lead">דגלים מכווננים את הפרופיל שנבחר בלי להחליף אותו, וכל שינוי נרשם ב-audit.</p>
+    <div class="table-scroll"><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+    <tr><td><code>--depth</code></td><td>minimal, standard או comprehensive – כמה מפורטים התוצרים</td></tr>
+    <tr><td><code>--test-strategy</code></td><td>minimal (בדיקה אחת לכל דרישה), standard (5–8 לכל רכיב) או comprehensive (10–15 לכל רכיב)</td></tr>
+    <tr><td><code>--review</code></td><td>adversarial, advisory או none – תקרה לסקירות. לא מעלה שלב מעל מה שהוא או הפרופיל מגדירים</td></tr>
+    <tr><td><code>--scope</code></td><td>החלפת פרופיל ל-workflow פעיל (לא במצב Construction אוטונומי)</td></tr>
+    <tr><td><code>--stage &lt;slug&gt; --single</code></td><td>הרצת שלב אחד בנפרד, בלי לקדם את ה-workflow</td></tr>
+    <tr><td><code>--status</code> / <code>--doctor</code></td><td>תמונת מצב / בדיקת תקינות של ההתקנה וה-workflow</td></tr>
+    </tbody></table></div>
+    <p>לעבודה שלא מתאימה לאף פרופיל, ה-composer מציע רשימת שלבים מותאמת עם נימוק לכל שלב שנכלל או נשמט, ומחכה לאישור:</p>
+    ${codeBox('/aidlc compose "harden the deployment pipeline and add observability"')}`},
+  {id:'c2-6', title:'Construction: יחידות ואוטונומיה', body:()=>`
+    <p class="lead">ב-Construction כל שלב רץ לכל היחידות (Units) ואז עוברים לשלב הבא – stage-major. Build and Test ו-CI Pipeline רצים פעם אחת בסוף.</p>
+    <ul class="plain">
+    <li><b>Walking skeleton:</b> ה-Bolt הראשון בתוכנית. השער שלו, בשלב הראשון של Construction, הוא נקודת הביטחון המוקדמת.</li>
+    <li><b>Ladder prompt:</b> מיד אחרי השער הזה נשאלים פעם אחת: להמשיך באופן אוטונומי (בלי שערים לשאר השלבים) או לעצור לשער בכל שלב. התשובה נשמרת ב-aidlc-state.md.</li>
+    <li><b>ריצה מקבילית:</b> יחידות שתלויות באותה יחידה ולא זו בזו יכולות לעבור Code Generation במקביל (swarm). unit-major הוא בחירה מפורשת שמבטלת את זה.</li>
+    <li><b>כשל עוצר:</b> כשל תמיד עוצר את Construction, גם במצב אוטונומי, ומציע retry, skip או abort.</li>
+    <li><b>שינוי תוכנית:</b> במצב אוטונומי אי אפשר לשנות scope או להריץ compose – צריך קודם לחזור למצב עם שערים.</li>
+    </ul>
+    <div class="note"><b>זה לב רמה 4</b>אוטונומיה שניתנת אחרי שלד עובד ומאושר, עם עצירה בכל כשל, מאפשרת לסוכנים להוביל בלי לאבד שליטה.</div>`},
+  {id:'c2-7', title:'14 הסוכנים', body:()=>`
+    <p class="lead">אחד-עשר מומחי תחום מבצעים את העבודה, שני סוקרים בודקים אותה, וה-composer מתאים את המסלול.</p>
+    <div class="table-scroll"><table><thead><tr><th>סוכן</th><th>תחום</th><th>מוביל, למשל</th></tr></thead><tbody>
+    ${AGENTS.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p>לכל סוכן יש דף מפורט בתיעוד (Agent deep dives) עם האחריות, השלבים והידע שהוא טוען.</p>`},
+  {id:'c2-8', title:'ידע, כללים ולולאת למידה', body:()=>`
+    <p class="lead">מה שהצוות יודע ולומד צריך להגיע לסוכנים, כדי שלא יחזרו על אותה טעות.</p>
+    <div class="table-scroll"><table><thead><tr><th>מנגנון</th><th>איפה</th><th>מה הוא מחזיק</th></tr></thead><tbody>
+    <tr><td><b>ידע לכל סוכן</b></td><td><code>aidlc/knowledge/&lt;agent&gt;/</code></td><td>סטנדרטים של הארגון לסוכן מסוים. לא עורכים את קובצי הסוכנים עצמם – הם נדרסים בשדרוג.</td></tr>
+    <tr><td><b>מסמכים</b></td><td><code>knowledge/documents/</code></td><td>PDF, Word ו-Markdown. <code>/aidlc knowledge onboard</code> מאנדקס אותם כדי שהסוכנים יצטטו במקום לנחש.</td></tr>
+    <tr><td><b>כללים ולקחים</b></td><td><code>memory/team.md</code>, <code>project.md</code></td><td>לקחים שאושרו ופרקטיקות שהתגלו ב-Practices Discovery.</td></tr>
+    <tr><td><b>חיישנים</b></td><td>לכל שלב</td><td>בדיקות דטרמיניסטיות; לקח יכול להוסיף חיישן ברמת הפרויקט.</td></tr>
+    </tbody></table></div>
+    <div class="note coe"><b>איך מעבירים לקח ל-CoE</b>לקח שחוזר בשני צוותים או יותר נשלח ל-${esc(CONFIG.contact)} ונכנס לידע ולכללים הארגוניים בגרסה הבאה.</div>`},
+  {id:'c2-9', title:'תרגיל: בחרו פרופיל', quiz:['s1','s2','s3','s4','s5','c2a','c2b'], body:()=>`
+    <p class="lead">חמישה תרחישים ושתי שאלות. בחרו את התשובה המתאימה.</p>
+    ${['s1','s2','s3','s4','s5','c2a','c2b'].map(q=>quiz(q)).join('')}`}
+ ]},
+ {id:'c3', name:'המסלול שלך', time:'כ-30 דקות', desc:'מה ללמוד ברמה 3 וברמה 4 לפי התפקיד, תרגיל מעשי והסמכה.', steps:()=>{ const p=persona(); if(!p) return []; const k=state.persona; return [
+  {id:`c3-${k}-1`, title:'התפקיד החדש שלך', body:()=>`
+    <p class="lead">${p.change}</p>
+    <div class="table-scroll"><table><tbody>
+    <tr><th>סוכן</th><td>${p.agent}</td></tr>
+    <tr><th>פאזות עיקריות</th><td>${p.phases}</td></tr>
+    <tr><th>תרגיל מעשי</th><td>${p.ex}</td></tr>
+    <tr><th>הסמכה ${ui('התרגילים, קריטריוני ההסמכה ושאלות הבדיקה בפרק 3 נכתבו על ידי ה-CoE ואינם חלק מהתיעוד הרשמי.')}</th><td>${p.cert}</td></tr>
+    </tbody></table></div>`},
+  {id:`c3-${k}-2`, title:'רמה 3: מה ללמוד', body:()=>checklist(`${k}-l3`, p.l3, 'סמנו כל יכולת שתרגלתם בעבודה אמיתית. הסימון נשמר בדפדפן.')},
+  {id:`c3-${k}-3`, title:'רמה 4: מה ללמוד', body:()=>checklist(`${k}-l4`, p.l4, 'אלה היכולות שמעבירות אותך מאישור כל שלב לניהול דרך ידע, כללים ואוטונומיה.')},
+  {id:`c3-${k}-4`, title:'תרגיל והסמכה', body:()=>`
+    <p class="lead">ההסמכה מבוססת על תוצר אמיתי בפיילוט, לא על מבחן.</p>
+    <h2>התרגיל</h2><p>${p.ex}</p>
+    <h2>מה מוגש ל-CoE</h2><p>${p.cert}</p>
+    <h2>איך מגישים</h2>
+    <ul class="plain"><li>קישור לתיקיית ה-intent (aidlc/spaces/…/intents/…).</li><li>דוח OUTCOMES.md שנוצר עם /aidlc-outcomes-pack.</li><li>שני לקחים שלמדת, בשורה אחת כל אחד.</li></ul>
+    <p>שלחו ל-<b>${esc(CONFIG.contact)}</b>. ה-Champion של הצוות מאשר ראשון.</p>`},
+  {id:`c3-${k}-5`, title:'בדיקת ידע', quiz:[`p-${k}`], body:()=>`
+    <p class="lead">שאלה אחת מהעבודה היומיומית שלך.</p>${quiz(`p-${k}`)}`}
+ ];}}
+];
+Object.entries(PERSONAS).forEach(([k,v])=>QUIZ[`p-${k}`]=v.quiz);
+
+function checklist(key, items, intro){
+  const done = items.filter((_,i)=>state.checks[`${key}-${i}`]).length;
+  return `<p class="lead">${intro}</p><p class="count" id="cnt-${key}">${done} מתוך ${items.length} סומנו</p>
+  <ul class="checks">${items.map((t,i)=>`<li><label><input type="checkbox" data-check="${key}-${i}" data-group="${key}" data-total="${items.length}" ${state.checks[`${key}-${i}`]?'checked':''}><span>${t}</span></label></li>`).join('')}</ul>`;
+}
+
+/* ---------------- מצב ושמירה ---------------- */
+const state = {persona:null, current:'welcome', done:{}, answers:{}, checks:{}, name:''};
+function load(){ try{ const s=localStorage.getItem(CONFIG.storageKey); if(s) Object.assign(state, JSON.parse(s)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }catch(e){} }
+function save(){ state.updatedAt=Date.now(); saveLocal(); if(typeof schedulePush==='function') schedulePush(); }
+
+function chapterSteps(ch){ return typeof ch.steps==='function' ? ch.steps() : ch.steps; }
+function flat(){ const out=[]; CHAPTERS.forEach((ch,ci)=>chapterSteps(ch).forEach((s,si)=>out.push({...s, ci, si, ch}))); return out; }
+function findStep(id){ return flat().find(s=>s.id===id); }
+function quizDone(s){ return !s.quiz || s.quiz.every(q=>QUIZ[q] && state.answers[q]===QUIZ[q].a); }
+
+/* ---------------- רינדור ---------------- */
+const $ = id => document.getElementById(id);
+
+function renderRail(){
+  const all=flat(); const cur=all.findIndex(s=>s.id===state.current);
+  $('rail').innerHTML = CHAPTERS.map((ch,ci)=>{
+    const steps=chapterSteps(ch); const isCur = cur>=0 && all[cur].ci===ci;
+    const doneN = steps.filter(s=>state.done[s.id]).length;
+    const ticks = steps.length ? steps.map(s=>`<button class="tick ${state.done[s.id]?'done':''} ${s.id===state.current?'current':''}" data-go="${s.id}" aria-label="${esc(ch.name)}: ${esc(s.title)}"></button>`).join('')
+      : `<button class="tick" data-go="welcome" aria-label="בחירת פרסונה לפתיחת הפרק"></button>`;
+    return `<div class="seg ${isCur?'is-current':''}" style="flex:${Math.max(steps.length,3)}"><div class="seg-label"><b>פרק ${ci+1}<span class="nm"> · ${ch.name}</span></b><span>${doneN}/${steps.length||'—'}</span></div><div class="ticks">${ticks}</div></div>`;
+  }).join('');
+  const total=all.length, doneAll=all.filter(s=>state.done[s.id]).length, pct=total?Math.round(doneAll/total*100):0;
+  $('rail').setAttribute('role','progressbar'); $('rail').setAttribute('aria-valuenow',pct); $('rail').setAttribute('aria-valuemin',0); $('rail').setAttribute('aria-valuemax',100); $('rail').setAttribute('aria-label','התקדמות בלומדה');
+  let here;
+  if(state.current==='welcome') here='<strong>פתיחה</strong> · בחירת פרסונה';
+  else if(state.current==='finish') here='<strong>סיום</strong> · תעודה';
+  else { const s=all[cur]; const n=chapterSteps(s.ch).length; here=`<strong>פרק ${s.ci+1}, שלב ${s.si+1} מתוך ${n}</strong> · ${esc(s.title)}`; }
+  $('where').innerHTML = `<span><span class="pin"></span>אתה כאן: ${here}</span><span>הושלמו ${pct}%</span>`;
+}
+
+function renderOutline(){
+  const parts = [`<h3>פתיחה</h3><ol><li><a href="#welcome" data-go="welcome" class="${state.current==='welcome'?'current':''} ${state.persona?'done':''}"><span class="dot"></span>בחירת פרסונה</a></li></ol>`];
+  CHAPTERS.forEach((ch,ci)=>{
+    const steps=chapterSteps(ch);
+    parts.push(`<h3>פרק ${ci+1} · ${ch.name}</h3><ol>${steps.length? steps.map(s=>`<li><a href="#${s.id}" data-go="${s.id}" class="${s.id===state.current?'current':''} ${state.done[s.id]?'done':''}"><span class="dot"></span>${esc(s.title)}</a></li>`).join('') : `<li><a href="#welcome" data-go="welcome"><span class="dot"></span>בחרו פרסונה כדי לפתוח</a></li>`}</ol>`);
+  });
+  parts.push(`<h3>סיום</h3><ol><li><a href="#finish" data-go="finish" class="${state.current==='finish'?'current':''}"><span class="dot"></span>תעודת סיום</a></li></ol>`);
+  parts.push(`<div class="outline-foot">${esc(CONFIG.version)}<br><button class="link-btn" id="resetBtn">איפוס ההתקדמות</button></div>`);
+  $('outline').innerHTML = parts.join('');
+}
+
+function renderWelcome(){
+  const resume = flat().find(s=>!state.done[s.id]);
+  $('main').innerHTML = `<section class="hero">
+    <div class="crumb">${esc(CONFIG.org)}</div>
+    <h1>AI-DLC לכל תפקיד בצוות</h1>
+    <p class="lead">הלומדה מלווה אותך במעבר ל-AI-DLC ברמות 3 ו-4: קודם התמונה הגדולה, אחר כך כל המנגנון, ובסוף מה בדיוק התפקיד שלך צריך לדעת.</p>
+    <div class="path">${CHAPTERS.map((c,i)=>`<div><div class="n">פרק ${i+1} · ${c.time}</div><div class="t">${c.name}</div><div class="d">${c.desc}</div></div>`).join('')}</div>
+    <h2>מה התפקיד שלך?</h2>
+    <p style="color:var(--muted)">הבחירה קובעת את פרק 3 ומדגישה את התפקיד שלך בפרקים הקודמים. אפשר להחליף בכל שלב.</p>
+    <div class="personas" role="radiogroup">${Object.entries(PERSONAS).map(([k,v])=>`<label class="persona"><input type="radio" name="persona" value="${k}" ${state.persona===k?'checked':''}><span><span class="pt">${v.name}</span><br><span class="pd">${v.desc}</span></span></label>`).join('')}</div>
+    <div class="btn-row" style="margin-bottom:30px"><button class="btn" id="startBtn" ${state.persona?'':'disabled'}>${resume && Object.keys(state.done).length ? 'המשך מהמקום שעצרת' : 'התחל בפרק 1'}</button>${Object.keys(state.done).length?'<button class="btn alt" id="fromStart">התחל מההתחלה</button>':''}</div>
+    ${sourcesHtml()}
+  </section>`;
+  $('main').querySelectorAll('input[name=persona]').forEach(r=>r.onchange=()=>{ state.persona=r.value; save(); renderChrome(); $('startBtn').disabled=false; });
+  $('startBtn').onclick=()=>{ const r=flat().find(s=>!state.done[s.id]); go(r? r.id : 'finish'); };
+  if($('fromStart')) $('fromStart').onclick=()=>go('c1-1');
+}
+function sourcesHtml(){ return `<h2>מקורות ותיקוף</h2>
+    <p>התוכן ${esc(CONFIG.verified)}. כל טענה שלא אומתה מול התיעוד הרשמי – כמו הגדרת הרמות, המיפוי לתפקידים ומדדי ה-CoE – מסומנת כך:</p>
+    <p class="legend">${ui('דוגמה: כך מסומן מידע מורחב שה-CoE הוסיף ולא אומת מול התיעוד הרשמי.')} <span>ריחוף, מיקוד או לחיצה מציגים את ההסבר.</span></p>
+    <ul class="plain sources">${SOURCES.map(([t,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a> – ${d}</li>`).join('')}</ul>`; }
+
+function renderStep(s){
+  const n=chapterSteps(s.ch).length;
+  $('main').innerHTML = `<div class="crumb">פרק ${s.ci+1} · ${s.ch.name} · שלב ${s.si+1} מתוך ${n}</div><h1>${esc(s.title)}</h1>${s.body()}`;
+  $('main').querySelectorAll('[data-quiz]').forEach(el=>renderQuiz(el));
+  if(s.after) s.after($('main'));
+}
+
+function renderQuiz(el){
+  const id=el.dataset.quiz, q=QUIZ[id], ans=state.answers[id], tried=state.answers[id]!==undefined;
+  const ok = tried && ans===q.a;
+  el.innerHTML = `<div class="qq">${esc(q.q)}</div><div class="opts">${q.opts.map((o,i)=>{
+    let cls=''; if(tried && i===ans) cls = ok?'right':'wrong'; if(ok && i===q.a) cls='right';
+    return `<button class="opt ${cls}" data-opt="${i}" ${ok?'disabled':''}><span class="k">${'אבגד'[i]}</span><span>${esc(o)}</span></button>`; }).join('')}</div>
+    ${tried? `<div class="why ${ok?'':'no'}"><b>${ok?'נכון.':'לא בדיוק.'}</b> ${ok?esc(q.why):'נסו שוב – חשבו על מה שהשער או הפרופיל נועדו להבטיח.'}</div>`:''}`;
+  el.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{ state.answers[id]=+b.dataset.opt; if(state.answers[id]===q.a){ state.firstTry = state.firstTry||{}; if(state.firstTry[id]===undefined) state.firstTry[id]=true; } else { state.firstTry=state.firstTry||{}; state.firstTry[id]=false; } save(); renderQuiz(el); renderPager(); });
+}
+
+function certId(){ const src=`${state.name||''}|${state.persona||''}|${state.issued||''}`; let h=5381; for(const ch of src) h=((h<<5)+h+ch.codePointAt(0))>>>0; return 'AIDLC-'+h.toString(16).toUpperCase().padStart(8,'0'); }
+function watermark(){
+  const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#1A2233';
+  const t=`${state.name||'ללא שם'} · ${certId()} · לשימוש פנימי`;
+  const x=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="170"><text x="180" y="92" text-anchor="middle" direction="rtl" font-family="Arial, sans-serif" font-size="15" fill="${x(ink)}" fill-opacity="0.09" transform="rotate(-22 180 85)">${x(t)}</text></svg>`;
+  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+}
+function paintCert(){ const c=$('cert'); if(!c) return; c.style.backgroundImage=watermark(); $('certName').textContent=state.name||''; $('certId').innerHTML='מזהה תעודה: <bdi dir="ltr">'+certId()+'</bdi>'; $('printBtn').disabled=!(state.name||'').trim(); }
+function renderFinish(){
+  const all=flat(), done=all.filter(s=>state.done[s.id]).length, missing=all.filter(s=>!state.done[s.id]);
+  const qs=Object.keys(state.firstTry||{}), first=qs.filter(q=>state.firstTry[q]).length;
+  if(!missing.length && !state.issued){ state.issued=new Date().toISOString(); save(); }
+  const p=persona(); const date=new Date(state.issued||Date.now()).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+  $('main').innerHTML = `<div class="crumb">סיום</div><h1>${missing.length?'כמעט שם':'סיימת את הלומדה'}</h1>
+   ${missing.length? `<p class="lead">נשארו ${missing.length} שלבים. התעודה תיפתח כשכולם יושלמו.</p><ul class="plain">${missing.map(s=>`<li><a href="#${s.id}" data-go="${s.id}">פרק ${s.ci+1}: ${esc(s.title)}</a></li>`).join('')}</ul>`
+   : `<p class="lead">הצעד הבא הוא התרגיל המעשי והגשת ההסמכה ל-CoE (פרק 3, שלב 4).</p>
+   <div class="field no-print"><label for="nm">השם המלא שיופיע בתעודה ובסימן המים</label><input id="nm" value="${esc(state.name||'')}" autocomplete="name"></div>
+   <div class="cert" id="cert"><div class="co">${esc(CONFIG.org)}</div><div class="cn" id="certName"></div>
+   <div class="cd">השלים/ה את ${esc(CONFIG.course)}<br>במסלול ${p?esc(p.name):''} · ${date}</div>
+   <div class="stats"><div><strong>${done}</strong>שלבים</div><div><strong>${qs.length?Math.round(first/qs.length*100):0}%</strong>תשובות נכונות בניסיון ראשון</div></div>
+   <div class="cid" id="certId"></div><div class="cc">${esc(CONFIG.notice)}</div></div>
+   <div class="btn-row no-print"><button class="btn" id="printBtn">הדפסה או שמירה כ-PDF</button><span class="count">ההדפסה נפתחת אחרי שממלאים שם.</span></div>`}`;
+  if($('nm')){ $('nm').oninput=e=>{ state.name=e.target.value; save(); paintCert(); }; $('printBtn').onclick=()=>{ if((state.name||'').trim()) window.print(); }; paintCert(); }
+}
+
+function renderPager(){
+  const all=flat(), i=all.findIndex(s=>s.id===state.current);
+  const prev=$('prevBtn'), next=$('nextBtn'), hint=$('hint');
+  if(state.current==='welcome'){ $('pager').style.display='none'; return; }
+  $('pager').style.display='';
+  prev.disabled=false;
+  if(state.current==='finish'){ next.style.visibility='hidden'; hint.textContent=''; return; }
+  next.style.visibility='visible';
+  const s=all[i]; const ok=quizDone(s);
+  next.disabled=!ok;
+  next.textContent = i===all.length-1 ? 'לסיום' : (s.si===chapterSteps(s.ch).length-1 ? 'לפרק הבא' : 'המשך');
+  hint.textContent = ok ? `${i+1} מתוך ${all.length}` : 'ענו נכון על השאלות כדי להמשיך';
+}
+
+function renderChrome(){
+  $('slogan').textContent=CONFIG.slogan||''; $('orgName').textContent=CONFIG.org; $('courseName').textContent=CONFIG.course;
+  const p=persona(); $('personaBtn').textContent = p ? p.short : 'בחר פרסונה';
+  $('personaBtn').setAttribute('aria-label', p ? `פרסונה: ${p.name}. לחצו להחלפה` : 'בחירת פרסונה');
+  renderPersonaMenu(); renderRail(); renderOutline(); renderPager();
+  $('siteFoot').innerHTML = esc(footerText()) + `<span class="copy-line">${esc(CONFIG.notice)}</span>`;
+}
+
+function render(){
+  if(state.current!=='welcome' && state.current!=='finish' && !findStep(state.current)) state.current='welcome';
+  renderChrome();
+  if(state.current==='welcome') renderWelcome();
+  else if(state.current==='finish') renderFinish();
+  else renderStep(findStep(state.current));
+}
+
+function go(id, push=true){
+  if(typeof hideTip==='function') hideTip(true);
+  if(typeof stopRead==='function' && RD.on) stopRead(true);
+  state.current=id; save(); render(); closeMenu();
+  if(push) history.replaceState(null,'','#'+id);
+  window.scrollTo({top:0}); $('main').focus({preventScroll:true});
+}
+
+/* ---------------- אירועים ---------------- */
+$('nextBtn').onclick=()=>{ const all=flat(), i=all.findIndex(s=>s.id===state.current); const s=all[i]; if(!quizDone(s)) return; state.done[s.id]=true; go(i<all.length-1 ? all[i+1].id : 'finish'); };
+$('prevBtn').onclick=()=>{ const all=flat(), i=all.findIndex(s=>s.id===state.current); if(state.current==='finish') go(all[all.length-1].id); else go(i>0?all[i-1].id:'welcome'); };
+function closeMenu(){ $('outline').classList.remove('open'); $('scrim').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded','false'); }
+$('menuBtn').onclick=()=>{ const o=$('outline').classList.toggle('open'); $('scrim').classList.toggle('open',o); $('menuBtn').setAttribute('aria-expanded',o); };
+$('scrim').onclick=closeMenu;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ hideTip(true); if(RD.on) stopRead(); if(openPop) closePopup(); closeMenu(); } });
+document.addEventListener('click',e=>{
+  if(openPop && !openPop.pop.contains(e.target) && !openPop.btn.contains(e.target)) closePopup(false);
+  const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); go(g.dataset.go); return; }
+  if(e.target.id==='resetBtn'){ if(confirm('לאפס את כל ההתקדמות, התשובות והסימונים?')){ Object.assign(state,{persona:null,current:'welcome',done:{},answers:{},checks:{},name:'',firstTry:{},issued:null,resetAt:Date.now()}); save(); go('welcome'); } return; }
+  const c=e.target.closest('[data-copy]'); if(c){ const t=c.nextElementSibling.innerText; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{c.textContent='הועתק';setTimeout(()=>c.textContent='העתקה',1500)}).catch(()=>{c.textContent='סמנו והעתיקו ידנית'}); }
+});
+document.addEventListener('change',e=>{
+  const cb=e.target.closest('[data-check]'); if(!cb) return;
+  state.checks[cb.dataset.check]=cb.checked; save();
+  const g=cb.dataset.group, tot=+cb.dataset.total; const n=[...Array(tot).keys()].filter(i=>state.checks[`${g}-${i}`]).length;
+  const el=$('cnt-'+g); if(el) el.textContent=`${n} מתוך ${tot} סומנו`;
+});
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h && h!==state.current && validId(h)) go(h,false); });
+function validId(h){ return h==='welcome' || h==='finish' || !!findStep(h); }
+
+/* ---------------- תפריטים נפתחים ---------------- */
+let openPop=null;
+function openPopup(btn,pop){ closePopup(false); pop.hidden=false; btn.setAttribute('aria-expanded','true'); btn.classList.add('active'); openPop={btn,pop}; const f=pop.querySelector('[aria-checked="true"]')||pop.querySelector('button:not([disabled])'); if(f) f.focus(); }
+function closePopup(returnFocus=true){ if(!openPop) return; const {btn,pop}=openPop; pop.hidden=true; btn.setAttribute('aria-expanded','false'); btn.classList.remove('active'); openPop=null; if(returnFocus) btn.focus(); }
+function togglePopup(btn,pop){ if(openPop && openPop.pop===pop) closePopup(); else openPopup(btn,pop); }
+function announce(msg){ const l=$('live'); l.textContent=''; setTimeout(()=>{ l.textContent=msg; },40); }
+
+/* ---------------- תפריט פרסונה ---------------- */
+function renderPersonaMenu(){
+  $('personaMenu').innerHTML = `<div class="pm-head">התפקיד שלך קובע את פרק 3</div>` + Object.entries(PERSONAS).map(([k,v])=>`<button class="pm-item" role="menuitemradio" aria-checked="${state.persona===k}" data-persona="${k}"><span class="rd" aria-hidden="true"></span><span><span class="pt">${v.name}</span><span class="pd">${v.desc}</span></span></button>`).join('');
+}
+function setPersona(k){
+  state.persona=k; let target=state.current;
+  const m=/^c3-[a-z]+-(\d+)$/.exec(state.current); if(m) target=`c3-${k}-${m[1]}`;
+  save(); closePopup(); announce(`הפרסונה הוחלפה ל${PERSONAS[k].name}`); go(target);
+}
+$('personaBtn').onclick=()=>togglePopup($('personaBtn'),$('personaMenu'));
+$('personaMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-persona]'); if(b) setPersona(b.dataset.persona); });
+$('personaMenu').addEventListener('keydown',e=>{
+  const items=[...$('personaMenu').querySelectorAll('.pm-item')]; const i=items.indexOf(document.activeElement);
+  const mv={ArrowDown:1,ArrowUp:-1}[e.key];
+  if(mv){ e.preventDefault(); items[(i+mv+items.length)%items.length].focus(); }
+  else if(e.key==='Home'){ e.preventDefault(); items[0].focus(); }
+  else if(e.key==='End'){ e.preventDefault(); items[items.length-1].focus(); }
+  else if(e.key==='Tab'){ closePopup(false); }
+});
+
+/* ---------------- תפריט נגישות ---------------- */
+const A11Y_KEY = CONFIG.storageKey+'-a11y', THEME_KEY = CONFIG.storageKey+'-theme';
+const ZOOMS=[0.8,0.9,1,1.15,1.3,1.5];
+const TOGGLES=[['contrast','ניגודיות גבוהה'],['gray','גווני אפור'],['links','הדגשת קישורים וכפתורים'],['font','גופן קריא'],['lines','ריווח שורות'],['still','עצירת אנימציות']];
+const A={zoom:1,on:{}};
+let theme='auto';
+const sysStill = matchMedia('(prefers-reduced-motion: reduce)');
+try{ const s=JSON.parse(localStorage.getItem(A11Y_KEY)||'null'); if(s){ A.zoom=ZOOMS.includes(s.zoom)?s.zoom:1; A.on=s.on||{}; } }catch(e){}
+try{ const t=localStorage.getItem(THEME_KEY); if(t==='light'||t==='dark') theme=t; }catch(e){}
+function saveA11y(){ try{ localStorage.setItem(A11Y_KEY, JSON.stringify(A)); if(theme==='auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, theme); }catch(e){} }
+$('a11yToggles').innerHTML = TOGGLES.map(([k,t])=>`<button class="tgl" data-a="${k}" aria-pressed="false"><span class="tx">${t}</span><span class="st"></span><span class="sw" aria-hidden="true"></span></button>`).join('');
+function a11yChanged(){ return A.zoom!==1 || theme!=='auto' || TOGGLES.some(([k])=>A.on[k]) || RD.on; }
+function applyA11y(){
+  const r=document.documentElement;
+  r.style.setProperty('--zoom', A.zoom);
+  if(theme==='auto') delete r.dataset.theme; else r.dataset.theme=theme;
+  TOGGLES.forEach(([k])=>r.classList.toggle('a-'+k, !!A.on[k]));
+  if(sysStill.matches) r.classList.add('a-still');
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.themeSet===theme));
+  document.querySelectorAll('[data-a]').forEach(b=>{ const on=!!A.on[b.dataset.a] || (b.dataset.a==='still' && sysStill.matches); b.setAttribute('aria-pressed', on); b.querySelector('.st').textContent = on ? 'פועל' : 'כבוי'; });
+  $('zoomReset').textContent = Math.round(A.zoom*100)+'%';
+  $('zoomIn').disabled = A.zoom===ZOOMS[ZOOMS.length-1]; $('zoomOut').disabled = A.zoom===ZOOMS[0];
+  $('a11yDot').hidden = !a11yChanged();
+}
+function setZoom(dir){ const i=ZOOMS.indexOf(A.zoom); const n = dir===0 ? 1 : ZOOMS[Math.min(ZOOMS.length-1, Math.max(0, i+dir))]; A.zoom=n; saveA11y(); applyA11y(); announce(`גודל טקסט ${Math.round(n*100)}%`); }
+$('a11yBtn').onclick=()=>togglePopup($('a11yBtn'),$('a11yPanel'));
+$('a11yClose').onclick=()=>closePopup();
+$('zoomIn').onclick=()=>setZoom(1); $('zoomOut').onclick=()=>setZoom(-1); $('zoomReset').onclick=()=>setZoom(0);
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ theme=b.dataset.themeSet; saveA11y(); applyA11y(); announce({auto:'ערכת צבעים אוטומטית לפי הגדרות המחשב',light:'מצב יום',dark:'מצב לילה'}[theme]); });
+$('a11yToggles').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const k=b.dataset.a; A.on[k]=!A.on[k]; saveA11y(); applyA11y(); announce(`${b.querySelector('.tx').textContent} ${A.on[k]?'הופעל':'כובה'}`); });
+$('a11yReset').onclick=()=>{ stopRead(true); A.zoom=1; A.on={}; theme='auto'; saveA11y(); applyA11y(); announce('הגדרות הנגישות אופסו'); };
+$('skipLink').onclick=e=>{ e.preventDefault(); $('main').focus(); $('main').scrollIntoView(); };
+sysStill.addEventListener && sysStill.addEventListener('change', applyA11y);
+
+/* ---------------- הקראת העמוד ---------------- */
+const RD={on:false,paused:false,list:[],i:0,run:0,voice:null,utt:null};
+const synthOK = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function pickVoice(){ if(!synthOK) return; const v=speechSynthesis.getVoices(); RD.voice = v.find(x=>/^(he|iw)/i.test(x.lang)) || null; }
+if(synthOK){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+else { $('readBtn').disabled=true; $('readNote').textContent='הדפדפן הזה לא תומך בהקראה. אפשר להשתמש בקורא מסך או בדפדפן אחר.'; }
+const READ_SEL='#where, main .crumb, main h1, main h2, main h4, main p, main li, main tr, main .qq, main .opt, main .why, main .note, main .anat-panel, main .persona, main .cert, main .count, #siteFoot';
+function readTargets(){
+  const all=[...document.querySelectorAll(READ_SEL)].filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden');
+  const set=new Set(all);
+  return all.filter(el=>{ let p=el.parentElement; while(p){ if(set.has(p)) return false; p=p.parentElement; } return true; });
+}
+function textOf(el){
+  if(el.matches('tr')) return [...el.cells].map(c=>c.innerText.trim()).filter(Boolean).join(', ');
+  return (el.getAttribute('aria-label') || el.innerText || '').replace(/\s+/g,' ').trim();
+}
+function clearMark(){ document.querySelectorAll('.a-reading').forEach(x=>x.classList.remove('a-reading')); }
+function speakNext(run){
+  if(!RD.on || run!==RD.run) return;
+  while(RD.i<RD.list.length && !textOf(RD.list[RD.i])) RD.i++;
+  if(RD.i>=RD.list.length){ stopRead(true); announce('ההקראה הסתיימה'); return; }
+  const el=RD.list[RD.i]; clearMark(); el.classList.add('a-reading');
+  el.scrollIntoView({block:'center', behavior: document.documentElement.classList.contains('a-still') ? 'auto' : 'smooth'});
+  const u=new SpeechSynthesisUtterance(textOf(el)); u.lang='he-IL'; if(RD.voice) u.voice=RD.voice;
+  u.onend=()=>{ if(run!==RD.run) return; RD.i++; speakNext(run); };
+  u.onerror=ev=>{ if(run!==RD.run || ev.error==='interrupted' || ev.error==='canceled') return; RD.i++; speakNext(run); };
+  RD.utt=u; speechSynthesis.speak(u);
+}
+function startRead(){
+  if(!synthOK) return;
+  RD.run++; speechSynthesis.cancel();
+  RD.list=readTargets(); RD.i=0; RD.on=true; RD.paused=false;
+  $('readNote').textContent = RD.voice ? '' : 'לא נמצא קול עברי במערכת. ההקראה תתבצע בקול ברירת המחדל.';
+  updateReadUI(); announce('ההקראה התחילה. Esc עוצר.');
+  const run=RD.run; setTimeout(()=>speakNext(run),60);
+}
+function stopRead(silent){
+  if(!synthOK) return;
+  const was=RD.on; RD.run++; RD.on=false; RD.paused=false; speechSynthesis.cancel(); clearMark(); updateReadUI();
+  if(was && !silent) announce('ההקראה נעצרה');
+}
+function togglePause(){
+  if(!RD.on) return;
+  if(RD.paused){ speechSynthesis.resume(); RD.paused=false; } else { speechSynthesis.pause(); RD.paused=true; }
+  updateReadUI(); announce(RD.paused?'ההקראה הושהתה':'ההקראה ממשיכה');
+}
+function updateReadUI(){
+  $('readBtn').setAttribute('aria-pressed', RD.on); $('readBtn').textContent = RD.on ? '▶ מקריא…' : '▶ הקראה';
+  $('pauseBtn').disabled=!RD.on; $('pauseBtn').textContent = RD.paused ? 'המשך' : 'השהיה';
+  $('stopBtn').disabled=!RD.on; $('stopReadTop').hidden=!RD.on;
+  $('a11yDot').hidden = !a11yChanged();
+}
+$('readBtn').onclick=()=>{ closePopup(false); startRead(); };
+$('pauseBtn').onclick=togglePause;
+$('stopBtn').onclick=()=>stopRead();
+$('stopReadTop').onclick=()=>stopRead();
+
+/* ---------------- כותרת תחתונה ---------------- */
+function ltr(t){ return t.replace(/([A-Za-z][A-Za-z0-9\-. ]*[A-Za-z0-9]|\d+(?:[.:]\d+)*)/g,'\u200E$1\u200E'); }
+function footerText(){ return ltr(`${CONFIG.unit} · ${CONFIG.course} · גרסה ${CONFIG.appVersion} · נשמר ${CONFIG.saved}`); }
+
+/* ---------------- ⓘ מידע מורחב ולא מאומת ---------------- */
+const viTip=document.createElement('div'); viTip.id='viTip'; viTip.hidden=true; viTip.setAttribute('aria-hidden','true'); document.body.appendChild(viTip);
+let viCur=null, viPinned=false;
+function showTip(btn){
+  if(viCur && viCur!==btn) viCur.setAttribute('aria-expanded','false');
+  viCur=btn; btn.setAttribute('aria-expanded','true');
+  viTip.innerHTML=`<b>מידע מורחב ולא מאומת</b>${esc(btn.dataset.note)}`; viTip.hidden=false;
+  const r=btn.getBoundingClientRect(), w=viTip.offsetWidth, h=viTip.offsetHeight;
+  let left=Math.min(Math.max(12, r.left+r.width/2-w/2), innerWidth-w-12);
+  let top=r.top-h-8; if(top<8) top=r.bottom+8;
+  viTip.style.left=left+'px'; viTip.style.top=top+'px';
+}
+function hideTip(force){ if(viPinned && !force) return; viPinned=false; viTip.hidden=true; if(viCur){ viCur.setAttribute('aria-expanded','false'); viCur=null; } }
+document.addEventListener('mouseover',e=>{ const b=e.target.closest('.vi'); if(b && !viPinned) showTip(b); });
+document.addEventListener('mouseout',e=>{ const b=e.target.closest('.vi'); if(b && !viPinned) hideTip(); });
+document.addEventListener('focusin',e=>{ const b=e.target.closest('.vi'); if(b) showTip(b); else if(!viPinned) hideTip(); });
+document.addEventListener('click',e=>{ const b=e.target.closest('.vi'); if(b){ e.preventDefault(); if(viPinned && viCur===b){ hideTip(true); } else { viPinned=true; showTip(b); } return; } if(viPinned) hideTip(true); }, true);
+window.addEventListener('scroll',()=>hideTip(true),{passive:true});
+window.addEventListener('resize',()=>hideTip(true));
+
+/* ---------------- הפעלה ---------------- */
+applyA11y();
+/* ---------------- סנכרון בין מכשירים (שרת IIS ארגוני) ---------------- */
+const SYNC={on:false, rev:0, user:null, timer:null, retry:null, busy:false, again:false};
+function setSync(s, detail){
+  const c=$('syncChip'); if(!c) return;
+  if(s==='local'){ c.hidden=true; return; }
+  c.hidden=false; c.dataset.s=s;
+  const who = SYNC.user ? SYNC.user.user : '';
+  const t={ok:'מסונכרן', busy:'שומר…', pending:'לא מסונכרן'}[s];
+  $('syncText').textContent=t;
+  c.setAttribute('aria-label', `${t}${who?' · מחובר כ-'+who:''}${detail?' · '+detail:''}`);
+  c.title=c.getAttribute('aria-label');
+}
+function summary(){ const all=flat(); const done=all.filter(x=>state.done[x.id]).length; return {persona:state.persona||null, done, total:all.length, finished:done===all.length && all.length>0, name:state.name||null}; }
+function mergeStates(a,b){
+  a=a||{}; b=b||{};
+  const newer=(a.updatedAt||0)>=(b.updatedAt||0)?a:b, older=newer===a?b:a;
+  const resetAt=Math.max(a.resetAt||0,b.resetAt||0);
+  if(resetAt && (older.updatedAt||0)<resetAt) return {...newer, resetAt};
+  const issued=[a.issued,b.issued].filter(Boolean).sort()[0]||null;
+  return {
+    persona: newer.persona ?? older.persona ?? null,
+    current: newer.current || older.current || 'welcome',
+    name: newer.name || older.name || '',
+    done: {...(older.done||{}), ...(newer.done||{})},
+    answers: {...(older.answers||{}), ...(newer.answers||{})},
+    checks: {...(older.checks||{}), ...(newer.checks||{})},
+    firstTry: {...(newer.firstTry||{}), ...(older.firstTry||{})},
+    issued, resetAt: resetAt||undefined,
+    updatedAt: Math.max(a.updatedAt||0, b.updatedAt||0)
+  };
+}
+async function api(path, opt){ return fetch(CONFIG.sync.url+path, {credentials:'include', cache:'no-store', headers:{'Accept':'application/json','Content-Type':'application/json','X-Aidlc-Client':'1'}, ...(opt||{})}); }
+function adopt(serverState, rev){
+  const before=JSON.stringify(state);
+  const merged=mergeStates(state, serverState);
+  Object.keys(state).forEach(k=>delete state[k]); Object.assign(state, merged);
+  SYNC.rev=rev; saveLocal();
+  const changed = JSON.stringify(state)!==before;
+  if(changed){ render(); history.replaceState(null,'','#'+state.current); }
+  return JSON.stringify(serverState)!==JSON.stringify(state);   // האם השרת צריך את הגרסה הממוזגת
+}
+async function pull(){
+  const r=await api('progress');
+  if(r.status===204) return true;                       // אין עדיין רשומה בשרת
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const rec=await r.json();
+  if(rec.revision===SYNC.rev) return false;
+  return adopt(rec.state, rec.revision);
+}
+function schedulePush(){ if(!SYNC.on) return; clearTimeout(SYNC.timer); setSync('busy'); SYNC.timer=setTimeout(push, CONFIG.sync.debounceMs); }
+async function push(keepalive){
+  if(!SYNC.on) return;
+  if(SYNC.busy){ SYNC.again=true; return; }
+  SYNC.busy=true; clearTimeout(SYNC.retry);
+  try{
+    for(let attempt=0; attempt<3; attempt++){
+      const r=await api('progress',{method:'PUT', keepalive:!!keepalive, body:JSON.stringify({baseRevision:SYNC.rev, state, summary:summary()})});
+      if(r.ok){ const rec=await r.json(); SYNC.rev=rec.revision; setSync('ok'); break; }
+      if(r.status===409){ const rec=await r.json(); adopt(rec.state, rec.revision); continue; }   // מכשיר אחר שמר בינתיים – ממזגים ומנסים שוב
+      throw new Error('HTTP '+r.status);
+    }
+  }catch(e){ setSync('pending','ינסה שוב'); SYNC.retry=setTimeout(push, CONFIG.sync.retryMs); }
+  finally{ SYNC.busy=false; if(SYNC.again){ SYNC.again=false; push(); } }
+}
+async function syncInit(){
+  if(!CONFIG.sync || !CONFIG.sync.enabled || location.protocol==='file:'){ setSync('local'); return; }
+  try{
+    const r=await api('me'); if(!r.ok) throw new Error('HTTP '+r.status);
+    SYNC.user=await r.json(); SYNC.on=true;
+    const hadServer = (await api('progress').then(async x=>{ if(x.status===204) return null; if(!x.ok) throw new Error('HTTP '+x.status); return x.json(); }));
+    let needPush=true;
+    if(hadServer){ needPush=adopt(hadServer.state, hadServer.revision); if(hadServer.state && hadServer.state.current && !location.hash) announce('ההתקדמות שוחזרה מהחיבור האחרון'); }
+    if(needPush && (state.updatedAt||Object.keys(state.done||{}).length)) await push(); else setSync('ok');
+  }catch(e){ SYNC.on=false; setSync('local'); }
+}
+document.addEventListener('visibilitychange',()=>{ if(!SYNC.on) return; if(document.visibilityState==='hidden'){ if(SYNC.timer){ clearTimeout(SYNC.timer); push(true); } } else { pull().then(n=>{ if(n) push(); }).catch(()=>setSync('pending')); } });
+window.addEventListener('online',()=>{ if(SYNC.on) push(); });
+
+load();
+const h=location.hash.slice(1); if(h && validId(h)) state.current=h;
+render();
+syncInit();
+// כשהלומדה מותקנת בתיקייה lomda של שרת הפורטל: אותו Service Worker שומר אותה במכשיר, כדי שתיפתח גם כשהשרת לא זמין
+if(CONFIG.sync && CONFIG.sync.enabled && 'serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && /\/lomda\/(index\.html)?$/.test(location.pathname))
+  navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+</script>
+</body>
+</html>
