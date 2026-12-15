@@ -24,6 +24,8 @@ param(
   [switch] $InstallHostingBundle
 )
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest איטי מאוד עם פס התקדמות
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 # מודול WebAdministration (והכונן IIS:) עובד במלואו רק ב-Windows PowerShell 5.1
 if ($PSVersionTable.PSEdition -eq 'Core') { throw 'הריצו את הסקריפט ב-Windows PowerShell (powershell.exe), לא ב-PowerShell 7 (pwsh)' }
 function Say($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
@@ -44,11 +46,12 @@ Say 'ASP.NET Core Hosting Bundle'
 $ancm = Get-WebGlobalModule | Where-Object Name -eq 'AspNetCoreModuleV2'
 if (-not $ancm) {
   if (-not $InstallHostingBundle) { throw 'ASP.NET Core Module לא מותקן. התקינו את ה-Hosting Bundle של ‎.NET 10, או הריצו עם -InstallHostingBundle' }
-  $rel = Invoke-RestMethod 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json'
+  $rel = Invoke-RestMethod 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json' -UseBasicParsing
   $file = $rel.releases[0].'aspnetcore-runtime'.files | Where-Object name -eq 'dotnet-hosting-win.exe'
   $exe = Join-Path $env:TEMP 'dotnet-hosting-win.exe'
   Write-Host "מוריד $($file.url)"
-  Invoke-WebRequest $file.url -OutFile $exe
+  if (Get-Command curl.exe -ErrorAction SilentlyContinue) { curl.exe -sSfL --retry 3 -o $exe $file.url; if ($LASTEXITCODE -ne 0) { throw 'ההורדה נכשלה' } }
+  else { Invoke-WebRequest $file.url -OutFile $exe -UseBasicParsing }
   Start-Process $exe -ArgumentList '/install','/quiet','/norestart' -Wait
   net stop was /y | Out-Null; net start w3svc | Out-Null
   if (-not (Get-WebGlobalModule | Where-Object Name -eq 'AspNetCoreModuleV2')) { throw 'ההתקנה של ה-Hosting Bundle לא הוסיפה את ASP.NET Core Module' }
