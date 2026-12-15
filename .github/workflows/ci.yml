@@ -1,0 +1,103 @@
+# Magic Factory AI-DLC CoE – בנייה ובדיקות בכל push ו-Pull Request (יחידה A1)
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: בנייה ובדיקות (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore AidlcSync.sln
+
+      - name: Build
+        run: dotnet build AidlcSync.sln -c Release --no-restore
+
+      - name: Test (golden + אחסון)
+        run: dotnet test tests/AidlcSync.Tests/AidlcSync.Tests.csproj -c Release --no-build --logger "trx;LogFileName=tests.trx" --results-directory test-results
+
+      - name: Publish (חבילת IIS)
+        run: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c Release --no-build -o publish/iis
+
+      - name: קובץ הנעילה של NuGet (להכניס לריפו אחרי הבנייה הראשונה)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-lock
+          path: src/AidlcSync.Web/packages.lock.json
+          if-no-files-found: ignore
+
+      - name: תוצאות בדיקות
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+
+      - name: חבילת IIS
+        uses: actions/upload-artifact@v4
+        with:
+          name: aidlc-sync-iis
+          path: publish/iis
+
+  ui-security:
+    name: בדיקות אבטחה – פורטל ולומדה
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: התקנת Playwright
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: הכנת עותקים לבדיקה
+        run: |
+          mkdir -p ci-www/lomda
+          # הפורטל במצב נתוני דוגמה (בלי שרת)
+          sed "s/syncApi:'api\/'/syncApi:''/" src/AidlcSync.Web/wwwroot/index.html > ci-www/portal.html
+          cp src/AidlcSync.Web/wwwroot/lomda/index.html ci-www/lomda/index.html
+          python -m http.server 8765 -d ci-www > /dev/null 2>&1 &
+          sleep 2
+
+      - name: הרצת הבדיקות
+        run: |
+          python -I tests/ui-security/run.py http://localhost:8765/portal.html portal.json
+          python -I tests/ui-security/lomda.py http://localhost:8765/lomda/index.html lomda.json
+
+      - name: כל הבדיקות עברו?
+        run: |
+          python - <<'PY'
+          import json, sys
+          bad = [r for f in ('portal.json', 'lomda.json') for r in json.load(open(f, encoding='utf-8')) if not r['pass']]
+          for r in bad: print(f"FAIL {r['id']} {r['name']}: {r['detail']}")
+          print(f"נכשלו: {len(bad)}")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: תוצאות
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-security-results
+          path: |
+            portal.json
+            lomda.json

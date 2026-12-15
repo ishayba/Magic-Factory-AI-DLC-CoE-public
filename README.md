@@ -5,13 +5,8 @@
 ‏Unified Portal AI-DLC
 
 ## מקור הפרויקט
-##  הפרויקט הורחב מאחר ולא מצאתי פתרון שמאפשר לעבוד מול ai-dlc פנימי 
-## אחד מהשלבים הבאים שאקדם לצרכים פנמיים זה קונספט דומה על בסיס קוד פתוח נוסף של AWS 
-https://github.com/aws-samples/sample-collaborative-ai-dlc
-
 
 הפרויקט התחיל כפרויקט קוד פתוח שיזם, גיבש וכתב מוביל ה-AI-DLC CoE, כדי לתת לצוותים שעובדים במתווה AI-DLC ‏(awslabs/aidlc-workflows) תמונה אחת של מה שקורה בפרויקטים: הלומדה, פס הייצור, ומדידת הזמן שבין עבודת הסוכנים להמתנה לאישור. בהמשך הוא הותאם לארגון כפורטל של מרכז המצוינות: Azure DevOps Server מקומי, IIS, ‏Entra ID ובקרות אבטחה שנוספו אחרי בדיקת חדירה (מפורטות ב-`.kiro/steering/security.md`).
-
 
 מסמך הארכיטקטורה ודוחות בדיקת החדירה של ההתקנה בארגון נשמרים בריפו הפנימי, ולא בריפו הציבורי.
 
@@ -34,6 +29,16 @@ https://github.com/aws-samples/sample-collaborative-ai-dlc
 | `THIRD-PARTY-NOTICES.md` | רכיבי צד שלישי והרישיונות שלהם |
 | `docs/intent` | חבילת ה-Intent להמשך פיתוח עם AI-DLC |
 | `azure-pipelines.yml` | בנייה, בדיקות ופרסום ב-Azure DevOps Server |
+
+## עדכון הריפו מה-zip בפקודה אחת (Mac / Linux)
+
+מורידים את ה-zip החדש ל-Downloads, ומדביקים בטרמינל:
+
+```bash
+Z=$(ls -t ~/Downloads/Magic-Factory-AI-DLC-CoE-public*.zip | head -1) && unzip -oqj "$Z" "Magic-Factory-AI-DLC-CoE/scripts/update-from-zip.sh" -d /tmp && bash /tmp/update-from-zip.sh "$Z"
+```
+
+הסקריפט לוקח את ה-zip האחרון, מעדכן את הריפו ב-`~/Projects/Magic-Factory-AI-DLC-CoE-public` (ויוצר אותו בפעם הראשונה), מציג מה השתנה ושואל לפני ההעלאה. הוא מסרב להעלות ל-GitHub חבילה פנימית (עם `docs/security`). ריפו אחר: `AIDLC_REMOTE=<כתובת> bash /tmp/update-from-zip.sh "$Z" <תיקייה>`.
 
 ## בחירת האחסון
 
