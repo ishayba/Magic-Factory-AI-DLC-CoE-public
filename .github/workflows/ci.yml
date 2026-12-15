@@ -130,6 +130,10 @@ jobs:
       - name: Publish (חבילת IIS)
         run: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c Release -o publish\iis
 
+      - name: הפעלת יומן stdout (לאבחון בבדיקה בלבד)
+        shell: pwsh
+        run: (Get-Content publish\iis\web.config -Raw) -replace 'stdoutLogEnabled="false"','stdoutLogEnabled="true"' | Set-Content publish\iis\web.config -Encoding utf8
+
       - name: התקנה עם deploy/iis/install.ps1
         shell: powershell
         run: |
@@ -166,7 +170,12 @@ jobs:
 
       - name: יומני IIS במקרה של כשל
         if: failure()
-        shell: pwsh
+        shell: powershell
         run: |
-          Get-ChildItem C:\inetpub\aidlc\logs -ErrorAction SilentlyContinue | Get-Content -Tail 50
-          Get-WinEvent -LogName Application -MaxEvents 30 | Where-Object ProviderName -match 'IIS|ASP.NET' | Format-List TimeCreated, Message
+          Import-Module WebAdministration
+          Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize | Out-String -Width 200
+          Get-ChildItem IIS:\AppPools | Format-Table Name, State, managedRuntimeVersion -AutoSize | Out-String -Width 200
+          curl.exe -s -i --max-time 20 http://localhost:8080/api/health
+          Get-ChildItem C:\inetpub\aidlc\logs -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 }
+          Get-EventLog -LogName Application -Newest 40 | Where-Object { $_.Source -match 'IIS|ASP|\.NET|W3SVC|WAS' } | Format-List TimeGenerated, Source, Message | Out-String -Width 300
+          Get-EventLog -LogName System -Newest 20 | Where-Object { $_.Source -match 'WAS|W3SVC' } | Format-List TimeGenerated, Source, Message | Out-String -Width 300
