@@ -11,7 +11,7 @@ namespace AidlcSync.Security;
 
 public sealed class DevAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
-    public const string Scheme = "Dev";
+    public new const string Scheme = "Dev";
     public static string AdminRole = "AidlcPortal.Admin";
 
     public DevAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, ILoggerFactory l, UrlEncoder e) : base(o, l, e) { }
@@ -24,4 +24,15 @@ public sealed class DevAuthHandler : AuthenticationHandler<AuthenticationSchemeO
         var id = new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "dev (מקומי)"), new Claim("name", "dev (מקומי)"), new Claim(ClaimTypes.Role, AdminRole) }, Scheme);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(id), Scheme)));
     }
+}
+
+/// <summary>
+/// Security:Mode = "None": בלי הזדהות בכלל. לסביבת הדגמה עם נתוני דוגמה או קוד ציבורי בלבד (למשל AWS בשלב א').
+/// צפייה פתוחה רק אם Security:AnonymousAccess = true; מסך הניהול חסום תמיד (אין משתמש מזוהה), והבקשות אליו מקבלות 401.
+/// </summary>
+public sealed class NoAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+{
+    public const string SchemeName = "None";
+    public NoAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, ILoggerFactory l, UrlEncoder e) : base(o, l, e) { }
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
 }

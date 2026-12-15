@@ -1,0 +1,105 @@
+# Magic Factory AI-DLC CoE – פריסה ל-AWS Lambda (יחידות A6, A12)
+#
+# רץ ידנית (Actions → Deploy to AWS → Run workflow), ואחרי כל push ל-main כשהמשתנה AWS_DEPLOY_ON_PUSH=true.
+# בלי מפתחות שמורים: GitHub מקבל תפקיד זמני ב-AWS דרך OIDC (deploy/aws/github-oidc.yaml).
+#
+# הגדרה ב-GitHub → Settings → Secrets and variables → Actions:
+#   Variables: AWS_ROLE_ARN, AWS_CFN_EXEC_ROLE_ARN, AWS_REGION (למשל eu-central-1),
+#              AIDLC_SOURCE_MODE (Folder / GitHub), AIDLC_GITHUB_REPO, AIDLC_ALERT_EMAIL, AWS_DEPLOY_ON_PUSH
+#   Secrets:   MONGO_CONNECTION_STRING, WEBHOOK_SECRET (אופציונלי), AIDLC_GITHUB_TOKEN (אופציונלי)
+name: Deploy to AWS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write     # OIDC מול AWS
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: פריסה ל-AWS
+    if: github.event_name == 'workflow_dispatch' || vars.AWS_DEPLOY_ON_PUSH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: בדיקת הגדרות
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+          EXEC: ${{ vars.AWS_CFN_EXEC_ROLE_ARN }}
+          REGION: ${{ vars.AWS_REGION }}
+          MONGO: ${{ secrets.MONGO_CONNECTION_STRING }}
+        run: |
+          missing=""
+          [ -n "$ROLE" ]   || missing="$missing AWS_ROLE_ARN"
+          [ -n "$EXEC" ]   || missing="$missing AWS_CFN_EXEC_ROLE_ARN"
+          [ -n "$REGION" ] || missing="$missing AWS_REGION"
+          [ -n "$MONGO" ]  || missing="$missing MONGO_CONNECTION_STRING"
+          if [ -n "$missing" ]; then echo "::error::חסרות הגדרות ב-GitHub:$missing"; exit 1; fi
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: בניית חבילת Lambda (linux-arm64)
+        run: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c Release -r linux-arm64 --self-contained false -o .build/lambda
+
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: sam deploy
+        env:
+          MONGO: ${{ secrets.MONGO_CONNECTION_STRING }}
+          WEBHOOK: ${{ secrets.WEBHOOK_SECRET }}
+          GHTOKEN: ${{ secrets.AIDLC_GITHUB_TOKEN }}
+          SOURCE_MODE: ${{ vars.AIDLC_SOURCE_MODE || 'Folder' }}
+          GH_REPO: ${{ vars.AIDLC_GITHUB_REPO }}
+          ALERT: ${{ vars.AIDLC_ALERT_EMAIL }}
+        run: |
+          sam deploy \
+            --template-file deploy/aws/template.yaml \
+            --stack-name aidlc-portal \
+            --resolve-s3 \
+            --role-arn "${{ vars.AWS_CFN_EXEC_ROLE_ARN }}" \
+            --capabilities CAPABILITY_IAM \
+            --no-confirm-changeset --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              "MongoConnectionString=$MONGO" \
+              "SourceMode=$SOURCE_MODE" \
+              "GitHubRepo=$GH_REPO" \
+              "GitHubToken=$GHTOKEN" \
+              "WebhookSecret=$WEBHOOK" \
+              "AlertEmail=$ALERT"
+
+      - name: כתובות
+        run: |
+          aws cloudformation describe-stacks --stack-name aidlc-portal \
+            --query "Stacks[0].Outputs[].[OutputKey,OutputValue]" --output table | tee outputs.txt
+          URL=$(aws cloudformation describe-stacks --stack-name aidlc-portal --query "Stacks[0].Outputs[?OutputKey=='PortalUrl'].OutputValue" --output text)
+          echo "### הפורטל ב-AWS: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: בדיקת עשן
+        run: |
+          URL=$(aws cloudformation describe-stacks --stack-name aidlc-portal --query "Stacks[0].Outputs[?OutputKey=='PortalUrl'].OutputValue" --output text)
+          for i in $(seq 1 20); do
+            code=$(curl -s -o health.json -w '%{http_code}' "${URL}api/health") && [ "$code" = "200" ] && break
+            sleep 5
+          done
+          cat health.json; echo
+          test "$code" = "200"
+          curl -sf "$URL" | grep -q "מפעל הקסם"
+          curl -sf "${URL}lomda/" -o /dev/null
+          echo "✓ הפורטל, ה-API והלומדה עונים"
