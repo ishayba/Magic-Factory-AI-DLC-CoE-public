@@ -1,4 +1,4 @@
-<#
+﻿<#
   פורטל "מפעל הקסם" AI-DLC CoE – התקנה או עדכון על IIS (Windows Server 2019 ומעלה)
 
   אותו סקריפט משמש להתקנה בארגון ולבדיקה האוטומטית ב-GitHub Actions (job "iis" ב-ci.yml).
@@ -24,6 +24,8 @@ param(
   [switch] $InstallHostingBundle
 )
 $ErrorActionPreference = 'Stop'
+# מודול WebAdministration (והכונן IIS:) עובד במלואו רק ב-Windows PowerShell 5.1
+if ($PSVersionTable.PSEdition -eq 'Core') { throw 'הריצו את הסקריפט ב-Windows PowerShell (powershell.exe), לא ב-PowerShell 7 (pwsh)' }
 function Say($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
 
 # 1. IIS
