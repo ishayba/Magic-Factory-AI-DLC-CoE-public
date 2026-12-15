@@ -40,6 +40,12 @@ if (Get-Command Get-WindowsFeature -ErrorAction SilentlyContinue) {
   Write-Host 'לא Windows Server – מניח ש-IIS כבר מותקן'
 }
 Import-Module WebAdministration
+# ה-web.config של האתר מגדיר אימות אנונימי + Windows; ב-IIS הסעיפים האלה נעולים כברירת מחדל (שגיאה 500.19)
+$appcmdUnlock = Join-Path $env:windir 'System32\inetsrv\appcmd.exe'
+foreach ($sec in 'anonymousAuthentication','windowsAuthentication') {
+  & $appcmdUnlock unlock config -section:system.webServer/security/authentication/$sec | Out-Null
+}
+Write-Host 'סעיפי האימות שוחררו לעריכה ברמת האתר'
 
 # 2. ASP.NET Core Module (מגיע עם ה-Hosting Bundle)
 Say 'ASP.NET Core Hosting Bundle'
