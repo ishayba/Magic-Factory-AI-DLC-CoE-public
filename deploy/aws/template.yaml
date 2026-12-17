@@ -1,0 +1,203 @@
+# פורטל "מפעל הקסם" AI-DLC CoE – הפריסה ב-AWS (Lambda, בלי שרת קבוע)
+#
+#   web  – ASP.NET Core מאחורי API Gateway (HTTP API): הפורטל, הלומדה וה-API, בכתובת HTTPS
+#   jobs – אותה חבילה עם AIDLC_FUNCTION=jobs: בקשות סנכרון מ-SQS, ותזמון כל 5 דקות + סנכרון לילי
+#   SQS  – תור הסנכרון (ה-webhook מכניס, jobs מעבד), עם תור לבקשות שנכשלו
+#   Budget – התראה במייל כשהחודש עובר את הסכום (אופציונלי)
+#
+# האחסון: MongoDB (Atlas). מקור הנתונים: Folder (נתוני דוגמה שבחבילה) או GitHub.
+# הפריסה: .github/workflows/deploy-aws.yml (בלי מפתחות שמורים – OIDC).
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Magic Factory AI-DLC CoE portal on AWS Lambda
+
+Parameters:
+  MongoConnectionString:
+    Type: String
+    NoEcho: true
+    Description: מחרוזת החיבור ל-MongoDB Atlas (mongodb+srv://...)
+  MongoDatabase:
+    Type: String
+    Default: aidlc
+  SourceMode:
+    Type: String
+    Default: Folder
+    AllowedValues: [Folder, GitHub]
+    Description: מאיפה הנתונים – נתוני הדוגמה שבחבילה, או ריפו ב-GitHub
+  GitHubRepo:
+    Type: String
+    Default: ''
+    Description: owner/name, כש-SourceMode=GitHub
+  GitHubToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: אסימון קריאה ל-GitHub (אופציונלי לריפו ציבורי)
+  WebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: סוד ה-webhook (32 תווים לפחות). ריק = בלי webhook, רק תזמון
+  SecurityMode:
+    Type: String
+    Default: None
+    AllowedValues: [None, EntraId]
+  AzureAdTenantId:
+    Type: String
+    Default: ''
+  AzureAdClientId:
+    Type: String
+    Default: ''
+  AzureAdClientSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+  AdminRole:
+    Type: String
+    Default: AidlcPortal.Admin
+  AlertEmail:
+    Type: String
+    Default: ''
+    Description: מייל להתראת תקציב. ריק = בלי התראה
+  BudgetUsd:
+    Type: Number
+    Default: 1
+
+Conditions:
+  HasWebhook: !Not [!Equals [!Ref WebhookSecret, '']]
+  HasAlert: !Not [!Equals [!Ref AlertEmail, '']]
+  IsGitHub: !Equals [!Ref SourceMode, GitHub]
+
+Globals:
+  Function:
+    Runtime: dotnet10
+    Architectures: [arm64]
+    CodeUri: ../../.build/lambda
+    Handler: AidlcSync.Web
+    MemorySize: 1024
+    Tracing: PassThrough
+    Environment:
+      Variables:
+        ASPNETCORE_ENVIRONMENT: Production
+        Storage__Provider: Mongo
+        Storage__Mongo__ConnectionString: !Ref MongoConnectionString
+        Storage__Mongo__Database: !Ref MongoDatabase
+        Source__Mode: !Ref SourceMode
+        Source__FolderPath: fixtures/repos
+        Source__GitHub__Repos__0: !If [IsGitHub, !Ref GitHubRepo, '']
+        Source__GitHub__Token: !Ref GitHubToken
+        OrgMap__Path: fixtures/org-map.json
+        Security__Mode: !Ref SecurityMode
+        Security__AnonymousAccess: 'true'
+        Security__AdminRole: !Ref AdminRole
+        AzureAd__TenantId: !Ref AzureAdTenantId
+        AzureAd__ClientId: !Ref AzureAdClientId
+        AzureAd__ClientSecret: !Ref AzureAdClientSecret
+        Trigger__Webhook: !If [HasWebhook, 'true', 'false']
+        Trigger__Polling: 'true'
+        Webhook__Secret: !Ref WebhookSecret
+        Sync__QueueUrl: !Ref SyncQueue
+
+Resources:
+  SyncDeadLetter:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  SyncQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 360
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt SyncDeadLetter.Arn
+        maxReceiveCount: 3
+
+  # HTTPS מובנה, עם הגבלת קצב כללית (בנוסף להגבלה באפליקציה)
+  PortalApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  WebFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Portal, lomda and API (ASP.NET Core)
+      Timeout: 29
+      Policies:
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt SyncQueue.QueueName
+      Events:
+        Http:
+          Type: HttpApi      # בלי Path: נתיב ברירת מחדל ($default) לכל הכתובות
+          Properties:
+            ApiId: !Ref PortalApi
+
+  JobsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Sync worker and ops jobs (SQS + schedule)
+      Timeout: 300
+      Environment:
+        Variables:
+          AIDLC_FUNCTION: jobs
+      Events:
+        Queue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt SyncQueue.Arn
+            BatchSize: 1
+        Tick:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Input: '{"job":"tick"}'
+        Nightly:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 0 * * ? *)    # 02:00 בישראל (חורף)
+            Input: '{"job":"nightly"}'
+
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasAlert
+    Properties:
+      Budget:
+        BudgetName: aidlc-portal-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref BudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+
+Outputs:
+  PortalUrl:
+    Description: כתובת הפורטל
+    Value: !Sub https://${PortalApi}.execute-api.${AWS::Region}.amazonaws.com/
+  LomdaUrl:
+    Description: כתובת הלומדה
+    Value: !Sub https://${PortalApi}.execute-api.${AWS::Region}.amazonaws.com/lomda/
+  GitHubWebhookUrl:
+    Description: כתובת ה-webhook להגדרה ב-GitHub (Content type application/json)
+    Value: !Sub https://${PortalApi}.execute-api.${AWS::Region}.amazonaws.com/api/webhooks/github
+  SyncDeadLetterQueue:
+    Description: בקשות סנכרון שנכשלו 3 פעמים
+    Value: !Ref SyncDeadLetter

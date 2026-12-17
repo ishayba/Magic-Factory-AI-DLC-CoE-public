@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AidlcSync.AzureDevOps;
 using AidlcSync.Health;
+using AidlcSync.Hosting;
 using AidlcSync.Lomda;
 using AidlcSync.Ops;
 using AidlcSync.Parsing;
@@ -17,6 +18,7 @@ using AidlcSync.Security;
 using AidlcSync.Storage;
 using AidlcSync.Sync;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
@@ -29,15 +31,24 @@ var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
 var root = builder.Environment.ContentRootPath;
 
+// ---------- סביבת הרצה: IIS / Kestrel, או AWS Lambda ----------
+// אותה חבילה בשני המצבים. ב-Lambda: פונקציית web (API Gateway) ופונקציית jobs (SQS + תזמון).
+var inLambda = LambdaEnv.InLambda;
+var jobsFunction = LambdaEnv.IsJobsFunction;
+if (inLambda && !jobsFunction) builder.Services.AddAWSLambdaHosting(LambdaEventSource.HttpApi);   // בלי Lambda – לא עושה כלום
+
 // ---------- הגדרות ----------
 var azdo = cfg.GetSection("AzureDevOps").Get<AzdoOptions>() ?? new AzdoOptions();
 var trigger = cfg.GetSection("Trigger").Get<TriggerOptions>() ?? new TriggerOptions();
 builder.Services.AddSingleton(azdo);
 builder.Services.AddSingleton(trigger);
 builder.Services.AddSingleton<HealthMonitor>();
-// מקור: Azure DevOps Server, או תיקייה מקומית (Source:Mode = "Folder") – להרצה בלי גישה לריפו אמיתי
-builder.Services.AddSingleton(cfg.GetSection("Source").Get<SourceOptions>() ?? new SourceOptions());
+// מקור הנתונים – פרמטר אחד, Source:Mode: "AzureDevOps" | "GitHub" | "Folder"
+var source = cfg.GetSection("Source").Get<SourceOptions>() ?? new SourceOptions();
+builder.Services.AddSingleton(source);
 builder.Services.AddScoped<FolderSyncService>();
+builder.Services.AddHttpClient<GitHubClient>(c => c.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddScoped<GitHubSyncService>();
 // התראות: Teams (Workflows) ו/או מייל
 builder.Services.AddSingleton(cfg.GetSection("Notifications").Get<NotificationOptions>() ?? new NotificationOptions());
 builder.Services.AddHttpClient("notify", c => c.Timeout = TimeSpan.FromSeconds(20));
@@ -47,6 +58,8 @@ builder.Services.AddSingleton(new OrgMap(Path.Combine(root, cfg["OrgMap:Path"] ?
 
 // ---------- אחסון: הפרמטר היחיד שמחליפים כשמונגו מוקצה ----------
 var provider = cfg["Storage:Provider"] ?? "Json";
+if (inLambda && !provider.Equals("Mongo", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("ב-Lambda אין דיסק קבוע: Storage:Provider חייב להיות Mongo");
 builder.Services.AddSingleton<IIntentStore>(_ => provider.Equals("Mongo", StringComparison.OrdinalIgnoreCase)
     ? new MongoIntentStore(cfg["Storage:Mongo:ConnectionString"] ?? throw new InvalidOperationException("Storage:Mongo:ConnectionString חסר"),
                            cfg["Storage:Mongo:Database"] ?? "aidlc")
@@ -68,8 +81,25 @@ builder.Services.AddHttpClient<AzdoClient>(c =>
     UseDefaultCredentials = azdo.Auth.Equals("Windows", StringComparison.OrdinalIgnoreCase),
 });
 builder.Services.AddScoped<RepoSyncService>();
-builder.Services.AddSingleton<SyncQueue>();
-builder.Services.AddHostedService<SyncWorker>();
+builder.Services.AddSingleton<SyncProcessor>();
+if (inLambda)
+{
+    // מפתחות ההצפנה של העוגיות משותפים לכל המופעים (באחסון)
+    builder.Services.AddDataProtection().SetApplicationName("aidlc-portal");
+    builder.Services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(sp =>
+        new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(o => o.XmlRepository = new StoreXmlRepository(sp.GetRequiredService<IIntentStore>())));
+    // תור הסנכרון ב-SQS; פונקציית ה-jobs מעבדת אותו (Hosting/Lambda.cs)
+    var queueUrl = cfg["Sync:QueueUrl"] ?? throw new InvalidOperationException("Sync:QueueUrl חסר (כתובת ה-SQS)");
+    builder.Services.AddSingleton<Amazon.SQS.IAmazonSQS>(_ => new Amazon.SQS.AmazonSQSClient());
+    builder.Services.AddSingleton<ISyncQueue>(sp => new SqsSyncQueue(sp.GetRequiredService<Amazon.SQS.IAmazonSQS>(), queueUrl));
+}
+else
+{
+    // IIS / Kestrel: תור בזיכרון ועבודה ברקע באותו תהליך
+    builder.Services.AddSingleton<SyncQueue>();
+    builder.Services.AddSingleton<ISyncQueue>(sp => sp.GetRequiredService<SyncQueue>());
+    builder.Services.AddHostedService<SyncWorker>();
+}
 
 // ---------- הרשאות ----------
 // ---------- הזדהות: Security:Mode = "EntraId" | "Windows" | "Dev" (מקומי בלבד) ----------
@@ -78,6 +108,9 @@ builder.Services.AddHostedService<SyncWorker>();
 //   מזוהה    – צפייה. אם Security:ViewerRole מוגדר, רק מי שיש לו את התפקיד
 //   מורשה    – Security:AdminRole: עריכת הנחות, סנכרון מלא, יומן
 var securityMode = cfg["Security:Mode"] ?? "Windows";
+var none = securityMode.Equals("None", StringComparison.OrdinalIgnoreCase);
+if (inLambda && securityMode.Equals("Windows", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("ב-Lambda אין הזדהות Windows: Security:Mode חייב להיות EntraId או None");
 var entra = securityMode.Equals("EntraId", StringComparison.OrdinalIgnoreCase);
 var anonymous = cfg.GetValue<bool>("Security:AnonymousAccess");
 var viewerRole = cfg["Security:ViewerRole"];
@@ -89,6 +122,11 @@ if (dev)
     // הרצה מקומית בלבד: כולם מזוהים כ-dev ומורשים. לא פועל מחוץ ל-Development
     DevAuthHandler.AdminRole = adminRole ?? DevAuthHandler.AdminRole;
     builder.Services.AddAuthentication(DevAuthHandler.Scheme).AddScheme<AuthenticationSchemeOptions, DevAuthHandler>(DevAuthHandler.Scheme, null);
+}
+else if (none)
+{
+    // בלי הזדהות: צפייה לפי AnonymousAccess, ניהול חסום
+    builder.Services.AddAuthentication(NoAuthHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, NoAuthHandler>(NoAuthHandler.SchemeName, null);
 }
 else if (entra)
 {
@@ -130,7 +168,7 @@ builder.Services.AddAuthorization(o =>
 // ---------- אבטחה (ממצאי בדיקת החדירה) ----------
 var secOpts = cfg.GetSection("Security").Get<SecurityOptions>() ?? new SecurityOptions();
 // SEC-07: סוד ה-webhook חייב להיות ארוך מספיק, אחרת השרת לא עולה
-if (trigger.Webhook && (cfg["Webhook:Secret"]?.Length ?? 0) < 32)
+if (trigger.Webhook && !source.IsFolder && (cfg["Webhook:Secret"]?.Length ?? 0) < 32)
     throw new InvalidOperationException("Webhook:Secret חייב להיות באורך 32 תווים לפחות (או Trigger:Webhook=false)");
 // SEC-06: הגבלת קצב לנתיבים פתוחים או כבדים
 builder.Services.AddRateLimiter(o =>
@@ -143,6 +181,14 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+
+// פונקציית ה-jobs ב-Lambda: לא שרת web, רק לולאת אירועים (SQS + תזמון)
+if (jobsFunction)
+{
+    await LambdaJobs.RunAsync(app.Services);
+    return;
+}
+
 app.UseAidlcSecurity(secOpts, entra);
 app.UseAuthentication();
 app.UseAuthorization();
@@ -155,8 +201,9 @@ api.AddEndpointFilter(async (ctx, next) => { ctx.HttpContext.Response.Headers.Ca
 
 // ---------- קריאה לפורטל ----------
 // מצב חי לכל רכיב, לתצוגת הארכיטקטורה בפורטל (מתעדכן כל 10 שניות)
-api.MapGet("/health", async (HttpContext http, IIntentStore store, HealthMonitor health, SyncQueue q, CancellationToken ct) =>
+api.MapGet("/health", async (HttpContext http, IIntentStore store, HealthMonitor health, ISyncQueue q, CancellationToken ct) =>
 {
+    if (inLambda) health.Import(await store.GetSettingsAsync(LambdaEnv.HealthKey, ct));   // המצב שפונקציית ה-jobs שמרה
     var isAdmin = http.User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(adminRole) && http.User.IsInRole(adminRole);
     var components = new Dictionary<string, object>(health.Snapshot().ToDictionary(kv => kv.Key, kv => (object)kv.Value));
     components["queue"] = new { status = q.Pending > 20 ? "warn" : "ok", pending = q.Pending };
@@ -168,7 +215,7 @@ api.MapGet("/health", async (HttpContext http, IIntentStore store, HealthMonitor
         return Results.Ok(new
         {
             status = overall, storage = store.ProviderName, version = AppVersion, now = AidlcParser.Iso(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()),
-            stats = new { lastSync = q.LastSync, repos = repos.Count, intents = data.Intents.Count },
+            stats = new { lastSync = health.LastSync, repos = repos.Count, intents = data.Intents.Count },
             components = components.ToDictionary(kv => kv.Key, kv => (object)new { status = kv.Value is ComponentHealth c ? c.Status : "ok" }),
         });
     return Results.Ok(new
@@ -178,7 +225,7 @@ api.MapGet("/health", async (HttpContext http, IIntentStore store, HealthMonitor
         now = AidlcParser.Iso(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()),
         version = AppVersion,
         trigger,
-        stats = new { lastSync = q.LastSync, repos = repos.Count, intents = data.Intents.Count },
+        stats = new { lastSync = health.LastSync, repos = repos.Count, intents = data.Intents.Count },
         components,
     });
 });
@@ -194,7 +241,7 @@ api.MapGet("/me", (HttpContext http) =>
         user = name,
         isAuthenticated = authenticated,
         isAdmin = authenticated && !string.IsNullOrWhiteSpace(adminRole) && u.IsInRole(adminRole),
-        mode = dev ? "Dev" : entra ? "EntraId" : "Windows",
+        mode = dev ? "Dev" : entra ? "EntraId" : none ? "None" : "Windows",
         anonymousAccess = anonymous,
         loginUrl = "login",
         logoutUrl = entra ? "logout" : null,
@@ -219,7 +266,7 @@ api.MapGet("/files", async (IIntentStore store, CancellationToken ct) =>
     Results.Ok((await store.GetReposAsync(ct)).SelectMany(r => r.Files.Select(f => new { path = $"{r.RepoName}/{f.Path.TrimStart('/')}", text = AuditFilter.Minimize(f.Path, f.Text) }))));
 
 // ---------- Service Hook מ-Azure DevOps Server ("Code pushed") ----------
-api.MapPost("/webhooks/azure-devops", async (HttpRequest req, SyncQueue q, HealthMonitor health, ILogger<Program> log) =>
+api.MapPost("/webhooks/azure-devops", async (HttpRequest req, ISyncQueue q, HealthMonitor health, ILogger<Program> log) =>
 {
     if (!trigger.Webhook) return Results.NotFound();
     var expected = cfg["Webhook:Secret"];
@@ -251,9 +298,40 @@ api.MapPost("/webhooks/azure-devops", async (HttpRequest req, SyncQueue q, Healt
     return Results.Accepted();
 }).AllowAnonymous().RequireRateLimiting("webhook");
 
+// ---------- Webhook מ-GitHub ("push"), כש-Source:Mode = GitHub ----------
+// GitHub חותם את הגוף ב-HMAC-SHA256 עם הסוד (X-Hub-Signature-256). אותו סוד כמו Webhook:Secret
+api.MapPost("/webhooks/github", async (HttpRequest req, ISyncQueue q, HealthMonitor health, ILogger<Program> log) =>
+{
+    if (!trigger.Webhook || !source.IsGitHub) return Results.NotFound();
+    if (req.ContentLength > 5_000_000) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    using var ms = new MemoryStream();
+    await req.Body.CopyToAsync(ms);
+    if (!GitHubClient.VerifySignature(ms.ToArray(), req.Headers["X-Hub-Signature-256"].ToString(), cfg["Webhook:Secret"]))
+    {
+        health.Fail("webhook", "התקבלה קריאה מ-GitHub עם חתימה שגויה");
+        return Results.Unauthorized();
+    }
+    var ev = req.Headers["X-GitHub-Event"].ToString();
+    if (ev == "ping") { health.Ok("webhook", "GitHub ping"); return Results.Ok(); }
+    if (ev != "push") return Results.Accepted();
+    JsonDocument doc;
+    try { doc = JsonDocument.Parse(ms.ToArray()); } catch (JsonException) { return Results.BadRequest(); }
+    using var _doc = doc;
+    var r = doc.RootElement;
+    if (!r.TryGetProperty("repository", out var repoEl) || !repoEl.TryGetProperty("full_name", out var fn)) return Results.BadRequest();
+    var repo = fn.GetString()!;
+    var gitRef = r.TryGetProperty("ref", out var refEl) ? refEl.GetString() ?? "" : "";
+    if (!source.GitHub.Repos.Any(x => x.Equals(repo, StringComparison.OrdinalIgnoreCase))) return Results.Accepted();
+    if (!source.GitHub.Branches.Any(b => gitRef == $"refs/heads/{b}")) return Results.Accepted();
+    await q.EnqueueAsync(new SyncRequest("webhook", null, GitHubRepo: repo));
+    health.Ok("webhook", $"push ל-{repo}");
+    log.LogInformation("GitHub webhook queued {Repo}", repo);
+    return Results.Accepted();
+}).AllowAnonymous().RequireRateLimiting("webhook");
+
 // ---------- ניהול ----------
 var admin = api.MapGroup("/admin").RequireAuthorization("Admin").RequireRateLimiting("admin");
-admin.MapPost("/resync", async (SyncQueue q) => { await q.EnqueueAsync(new SyncRequest("manual", null, Force: true)); return Results.Accepted(); });
+admin.MapPost("/resync", async (ISyncQueue q) => { await q.EnqueueAsync(new SyncRequest("manual", null, Force: true)); return Results.Accepted(); });
 admin.MapPut("/settings/{key}", async (string key, JsonObject body, HttpContext http, IIntentStore store, CancellationToken ct) =>
 {
     static bool Num(JsonNode? n) => n is JsonValue v && v.TryGetValue<double>(out var d) && d >= 0 && double.IsFinite(d);
@@ -329,7 +407,7 @@ admin.MapGet("/sync-log", async (IIntentStore store, int? take, CancellationToke
 app.MapGet("/login", (string? returnUrl) =>
 {
     var props = new AuthenticationProperties { RedirectUri = SecurityMiddleware.SafeReturnUrl(returnUrl) };   // SEC-01
-    if (dev) return Results.Redirect(props.RedirectUri!);
+    if (dev || none) return Results.Redirect(props.RedirectUri!);
     return entra ? Results.Challenge(props, new[] { OpenIdConnectDefaults.AuthenticationScheme })
                  : Results.Challenge(props, new[] { IISDefaults.AuthenticationScheme });
 }).AllowAnonymous();

@@ -1,0 +1,137 @@
+# פורטל "מפעל הקסם" AI-DLC CoE – הרשאה ל-GitHub Actions לפרוס ל-AWS, בלי מפתחות שמורים (OIDC)
+#
+# מריצים פעם אחת, בקונסול: CloudFormation → Create stack → Upload a template file → הקובץ הזה.
+# אחרי היצירה, ב-Outputs יש DeployRoleArn: מעתיקים אותו ל-GitHub → Settings → Secrets and variables
+# → Actions → Variables → AWS_ROLE_ARN.
+#
+# מה נוצר:
+#   GitHubOidcProvider – אמון ב-token.actions.githubusercontent.com (אם עוד לא קיים בחשבון)
+#   DeployRole         – רק workflow מהריפו והענף שהוגדרו יכול לקבל אותו. מותר לו רק לנהל את
+#                        ה-stack של הפורטל ואת דלי הקבצים של SAM, ולהעביר את CfnExecRole ל-CloudFormation
+#   CfnExecRole        – התפקיד ש-CloudFormation עצמו משתמש בו כדי ליצור את Lambda, SQS, API Gateway ו-IAM.
+#                        רק השירות cloudformation.amazonaws.com יכול לקבל אותו
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions OIDC deploy role for the Magic Factory AI-DLC CoE portal
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: ishayba/Magic-Factory-AI-DLC-CoE-public
+    Description: owner/name של הריפו שמורשה לפרוס
+  Branch:
+    Type: String
+    Default: main
+  StackName:
+    Type: String
+    Default: aidlc-portal
+    Description: שם ה-stack של הפורטל (כמו ב-deploy-aws.yml)
+  CreateOidcProvider:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: false אם כבר קיים בחשבון OIDC provider של GitHub
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  CfnExecRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudformation.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: portal-resources
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:*
+                  - sqs:*
+                  - apigateway:*
+                  - events:*
+                  - logs:*
+                  - budgets:*
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:PassRole
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:UpdateAssumeRolePolicy
+                Resource: !Sub arn:aws:iam::${AWS::AccountId}:role/${StackName}-*
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - MakeProvider
+                - !Ref GitHubOidcProvider
+                - !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/${Branch}
+      Policies:
+        - PolicyName: deploy-portal-stack
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: cloudformation:*
+                Resource:
+                  - !Sub arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${StackName}/*
+                  - !Sub arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/aws-sam-cli-managed-default/*
+                  - !Sub arn:aws:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
+              - Effect: Allow
+                Action:
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ValidateTemplate
+                  - cloudformation:DescribeStacks
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:*
+                Resource:
+                  - arn:aws:s3:::aws-sam-cli-managed-default-*
+                  - arn:aws:s3:::aws-sam-cli-managed-default-*/*
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt CfnExecRole.Arn
+
+Outputs:
+  DeployRoleArn:
+    Description: להעתיק ל-GitHub, משתנה AWS_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  CfnExecRoleArn:
+    Description: להעתיק ל-GitHub, משתנה AWS_CFN_EXEC_ROLE_ARN
+    Value: !GetAtt CfnExecRole.Arn

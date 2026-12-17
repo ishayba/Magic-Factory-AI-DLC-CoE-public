@@ -1,4 +1,4 @@
-# Magic Factory AI-DLC CoE – בנייה ובדיקות בכל push ו-Pull Request (יחידה A1)
+# Magic Factory AI-DLC CoE – בנייה ובדיקות בכל push ו-Pull Request (יחידות A1, A4, A14)
 name: CI
 
 on:
@@ -15,9 +15,9 @@ jobs:
     name: בנייה ובדיקות (.NET)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
 
@@ -35,7 +35,7 @@ jobs:
 
       - name: קובץ הנעילה של NuGet (להכניס לריפו אחרי הבנייה הראשונה)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: packages-lock
           path: src/AidlcSync.Web/packages.lock.json
@@ -43,24 +43,38 @@ jobs:
 
       - name: תוצאות בדיקות
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-results
           path: test-results
 
       - name: חבילת IIS
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aidlc-sync-iis
           path: publish/iis
+
+      - name: חבילת Lambda (linux-arm64)
+        run: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c Release -r linux-arm64 --self-contained false -o publish/lambda
+
+      - name: בדיקת תבניות AWS (cfn-lint)
+        run: |
+          pip install --quiet cfn-lint
+          cfn-lint deploy/aws/template.yaml deploy/aws/github-oidc.yaml
+
+      - name: חבילת Lambda
+        uses: actions/upload-artifact@v6
+        with:
+          name: aidlc-sync-lambda
+          path: publish/lambda
 
   ui-security:
     name: בדיקות אבטחה – פורטל ולומדה
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -95,9 +109,73 @@ jobs:
 
       - name: תוצאות
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-security-results
           path: |
             portal.json
             lomda.json
+
+  iis:
+    name: התקנה ובדיקה על IIS (Windows)
+    runs-on: windows-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish (חבילת IIS)
+        run: dotnet publish src/AidlcSync.Web/AidlcSync.Web.csproj -c Release -o publish\iis
+
+      - name: הפעלת יומן stdout (לאבחון בבדיקה בלבד)
+        shell: pwsh
+        run: (Get-Content publish\iis\web.config -Raw) -replace 'stdoutLogEnabled="false"','stdoutLogEnabled="true"' | Set-Content publish\iis\web.config -Encoding utf8
+
+      - name: התקנה עם deploy/iis/install.ps1
+        shell: powershell
+        run: |
+          ./deploy/iis/install.ps1 -PackagePath publish\iis -SiteName aidlc -Port 8080 -InstallHostingBundle -Settings @{
+            'Source__Mode'               = 'Folder'
+            'Source__FolderPath'         = 'fixtures/repos'
+            'OrgMap__Path'               = 'fixtures/org-map.json'
+            'Storage__Provider'          = 'Json'
+            'Security__Mode'             = 'None'
+            'Security__AnonymousAccess'  = 'true'
+            'Security__Hsts'             = 'false'
+            'Trigger__Webhook'           = 'false'
+          }
+
+      - name: בדיקות עשן מול IIS
+        shell: pwsh
+        run: |
+          $base = 'http://localhost:8080'
+          # הסנכרון מהתיקייה רץ ברקע בעלייה – מחכים לנתונים
+          for ($i = 0; $i -lt 30; $i++) { $h = Invoke-RestMethod "$base/api/health"; if ($h.stats.intents -gt 0) { break }; Start-Sleep 2 }
+          "health: status=$($h.status) storage=$($h.storage) version=$($h.version) intents=$($h.stats.intents)"
+          if ($h.stats.intents -lt 1) { throw 'לא נטענו intents מנתוני הדוגמה' }
+          $page = Invoke-WebRequest "$base/" -UseBasicParsing
+          if ($page.Content -notmatch 'מפעל הקסם') { throw 'הפורטל לא הוגש' }
+          if (-not $page.Headers['Content-Security-Policy']) { throw 'חסרה כותרת CSP' }
+          $lomda = Invoke-WebRequest "$base/lomda/" -UseBasicParsing
+          if ($lomda.StatusCode -ne 200) { throw 'הלומדה לא הוגשה' }
+          $files = Invoke-RestMethod "$base/api/files"
+          if ($files.Count -lt 1) { throw '/api/files ריק' }
+          # CSRF: בלי הכותרת – 403. עם הכותרת אבל בלי התחברות – 401
+          try { Invoke-WebRequest "$base/api/admin/resync" -Method Post -UseBasicParsing | Out-Null; throw 'resync בלי כותרת לא נחסם' } catch { if ($_.Exception.Response.StatusCode.value__ -ne 403) { throw "ציפיתי ל-403, קיבלתי $($_.Exception.Response.StatusCode.value__)" } }
+          try { Invoke-WebRequest "$base/api/admin/resync" -Method Post -Headers @{ 'X-Aidlc-Client' = '1' } -UseBasicParsing | Out-Null; throw 'resync בלי התחברות לא נחסם' } catch { if ($_.Exception.Response.StatusCode.value__ -ne 401) { throw "ציפיתי ל-401, קיבלתי $($_.Exception.Response.StatusCode.value__)" } }
+          "✓ IIS: פורטל, לומדה, API, CSP, CSRF והרשאות ניהול – תקין"
+
+      - name: יומני IIS במקרה של כשל
+        if: failure()
+        shell: powershell
+        run: |
+          Import-Module WebAdministration
+          Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize | Out-String -Width 200
+          Get-ChildItem IIS:\AppPools | Format-Table Name, State, managedRuntimeVersion -AutoSize | Out-String -Width 200
+          curl.exe -s -i --max-time 20 http://localhost:8080/api/health
+          Get-ChildItem C:\inetpub\aidlc\logs -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 }
+          Get-EventLog -LogName Application -Newest 40 | Where-Object { $_.Source -match 'IIS|ASP|\.NET|W3SVC|WAS' } | Format-List TimeGenerated, Source, Message | Out-String -Width 300
+          Get-EventLog -LogName System -Newest 20 | Where-Object { $_.Source -match 'WAS|W3SVC' } | Format-List TimeGenerated, Source, Message | Out-String -Width 300

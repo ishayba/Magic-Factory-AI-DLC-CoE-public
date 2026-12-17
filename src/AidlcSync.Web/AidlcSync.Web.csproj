@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AidlcSync</RootNamespace>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <UserSecretsId>aidlc-sync-coe</UserSecretsId>
     <!-- SEC-11: גרסאות נעולות + packages.lock.json, כדי שבנייה חוזרת תשתמש באותן חבילות בדיוק -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
@@ -17,6 +17,14 @@
     <!-- לפני בנייה ראשונה: לעדכן לגרסת התיקון האחרונה שאושרה, ולהריץ dotnet restore כדי ליצור את קובץ הנעילה -->
     <PackageReference Include="MongoDB.Driver" Version="3.4.0" />
     <PackageReference Include="Microsoft.Identity.Web" Version="3.9.0" />
+    <!-- AWS Lambda: ASP.NET Core מאחורי API Gateway, ולולאת האירועים של פונקציית ה-jobs. מחוץ ל-Lambda לא פעיל -->
+    <PackageReference Include="Amazon.Lambda.AspNetCoreServer.Hosting" Version="2.2.1" />
+    <PackageReference Include="AWSSDK.SQS" Version="4.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- נתוני הדוגמה נארזים עם החבילה, כדי ש-Source:Mode=Folder יעבוד גם ב-Lambda וגם בבדיקת IIS (FolderPath=fixtures/repos) -->
+    <None Include="..\..\fixtures\repos\**\*.md" Link="fixtures\repos\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <None Include="..\..\fixtures\org-map.json" Link="fixtures\org-map.json" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
   </ItemGroup>
   <ItemGroup>
     <Content Update="App_Data\**" CopyToPublishDirectory="Never" />

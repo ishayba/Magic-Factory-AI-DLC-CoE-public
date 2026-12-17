@@ -22,6 +22,8 @@
 | `tests/AidlcSync.Tests` | בדיקת golden ל-parser, ובדיקות לאחסון |
 | `fixtures` | ריפו לדוגמה בפורמט AI-DLC, org-map, והפלט הנכון |
 | `docs/implementation-guide.md` | **מדריך היישום צעד אחר צעד** |
+| `docs/aws-deployment.md` | **פריסה ל-AWS Lambda** צעד אחר צעד |
+| `deploy/aws`, `deploy/iis` | תבנית SAM, הרשאת OIDC ל-GitHub, וסקריפט ההתקנה ל-IIS |
 | `docs/kiro-aidlc-setup.md` | **העלאה לריפו ועבודה עם Kiro במתווה AI-DLC** |
 | `.kiro/steering/` | כללי הפרויקט לסוכנים (מוצר, טכנולוגיה, מבנה, אבטחה) |
 | `tests/ui-security` | בדיקות אבטחה אוטומטיות לפורטל וללומדה (Playwright): XSS, הזרקת נוסחאות, הפניה פתוחה, CSRF |

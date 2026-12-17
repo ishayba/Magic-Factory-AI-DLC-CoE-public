@@ -12,11 +12,34 @@ using AidlcSync.Storage;
 
 namespace AidlcSync.Sync;
 
+/// <summary>
+/// "הקופסה" של מקור הנתונים: Source:Mode בוחר את הספק, ושאר המערכת לא יודעת מאיפה הגיעו הקבצים.
+///   Folder      – תיקייה מקומית (נתוני דוגמה, clone מקומי)
+///   AzureDevOps – Azure DevOps Server בארגון, או Azure DevOps Services בענן (הגדרות בסעיף AzureDevOps)
+///   GitHub      – ריפו אחד או יותר ב-GitHub (הגדרות ב-Source:GitHub)
+/// </summary>
 public sealed class SourceOptions
 {
-    /// <summary>"AzureDevOps" (ברירת מחדל) או "Folder".</summary>
     public string Mode { get; set; } = "AzureDevOps";
     public string FolderPath { get; set; } = "../../fixtures/repos";
+    public GitHubSourceOptions GitHub { get; set; } = new();
+
+    public bool IsFolder => Mode.Equals("Folder", StringComparison.OrdinalIgnoreCase);
+    public bool IsGitHub => Mode.Equals("GitHub", StringComparison.OrdinalIgnoreCase);
+}
+
+public sealed class GitHubSourceOptions
+{
+    /// <summary>ריפו בפורמט owner/name, למשל ishayba/Magic-Factory-AI-DLC-CoE-public</summary>
+    public List<string> Repos { get; set; } = new();
+    /// <summary>ענפים לפי סדר עדיפות; הראשון שקיים בריפו נקרא.</summary>
+    public List<string> Branches { get; set; } = new() { "main", "master" };
+    /// <summary>שורש תיקיית AI-DLC בריפו.</summary>
+    public string RootPath { get; set; } = "aidlc";
+    /// <summary>https://api.github.com, או כתובת GitHub Enterprise Server (…/api/v3).</summary>
+    public string ApiUrl { get; set; } = "https://api.github.com";
+    /// <summary>אסימון קריאה (משתנה סביבה Source__GitHub__Token). בלי אסימון: ריפו ציבורי בלבד, ומגבלת קצב נמוכה.</summary>
+    public string? Token { get; set; }
 }
 
 public sealed class FolderSyncService

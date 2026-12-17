@@ -17,8 +17,8 @@ public sealed class TriggerOptions
     public int NightlyResyncHour { get; set; } = 2;
 }
 
-/// <summary>בקשה לסנכרן ריפו אחד. Repo = null פירושו כל הריפו בכל הפרויקטים.</summary>
-public sealed record SyncRequest(string Trigger, AzdoRepo? Repo, bool Force = false);
+/// <summary>בקשה לסנכרן. Repo (Azure DevOps) או GitHubRepo (owner/name); שניהם null = כל המקורות.</summary>
+public sealed record SyncRequest(string Trigger, AzdoRepo? Repo, bool Force = false, string? GitHubRepo = null);
 
 /// <summary>
 /// סנכרון ריפו: קורא את רשימת הקבצים תחת /aidlc בראש הענף, מוריד רק קבצים שה-objectId שלהם השתנה,
@@ -102,65 +102,110 @@ public sealed class RepoSyncService
     }
 }
 
-/// <summary>תור עיבוד יחיד. ה-webhook רק מכניס בקשה וחוזר מיד.</summary>
-public sealed class SyncQueue
+/// <summary>
+/// תור בקשות הסנכרון. ב-IIS: תור בזיכרון שה-SyncWorker מעבד ברקע.
+/// ב-Lambda: SQS, ופונקציית ה-jobs מעבדת (Hosting/LambdaJobs.cs).
+/// ה-webhook רק מכניס בקשה וחוזר מיד.
+/// </summary>
+public interface ISyncQueue
+{
+    ValueTask EnqueueAsync(SyncRequest r);
+    int Pending { get; }
+}
+
+public sealed class SyncQueue : ISyncQueue
 {
     private readonly Channel<SyncRequest> _ch = Channel.CreateUnbounded<SyncRequest>(new() { SingleReader = true });
     public ValueTask EnqueueAsync(SyncRequest r) => _ch.Writer.WriteAsync(r);
     public ChannelReader<SyncRequest> Reader => _ch.Reader;
     public int Pending => _ch.Reader.CanCount ? _ch.Reader.Count : 0;
-    /// <summary>זמן הסנכרון המוצלח האחרון. הפורטל מזהה בו שינוי ומרענן.</summary>
-    public string? LastSync { get; private set; }
-    public void MarkSynced() => LastSync = AidlcParser.Iso(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 }
 
-/// <summary>מעבד את התור, וגם מריץ Polling וסנכרון לילי לפי ההגדרות.</summary>
+/// <summary>
+/// מעבד בקשת סנכרון אחת לפי Source:Mode. אותו קוד ב-IIS (SyncWorker) וב-Lambda (LambdaJobs).
+/// </summary>
+public sealed class SyncProcessor
+{
+    private readonly IServiceProvider _sp;
+    private readonly SourceOptions _src;
+    private readonly HealthMonitor _health;
+    private readonly ILogger<SyncProcessor> _log;
+
+    public SyncProcessor(IServiceProvider sp, SourceOptions src, HealthMonitor health, ILogger<SyncProcessor> log)
+    { _sp = sp; _src = src; _health = health; _log = log; }
+
+    public async Task ProcessAsync(SyncRequest req, CancellationToken ct)
+    {
+        using var scope = _sp.CreateScope();
+        var sp = scope.ServiceProvider;
+        try
+        {
+            if (_src.IsFolder)
+            {
+                _health.Busy("worker", $"סורק תיקייה מקומית ({req.Trigger})");
+                var n = await sp.GetRequiredService<FolderSyncService>().SyncAllAsync(req.Trigger, req.Force, ct);
+                _health.Ok("worker", $"נבדק: {n} ריפו השתנו");
+                if (n > 0) _health.MarkSynced();
+                return;
+            }
+            if (_src.IsGitHub)
+            {
+                _health.Busy("worker", $"מסנכרן מ-GitHub ({req.Trigger})");
+                var n = await sp.GetRequiredService<GitHubSyncService>().SyncAsync(req.GitHubRepo, req.Trigger, req.Force, ct);
+                _health.Ok("worker", $"נבדק: {n} ריפו השתנו");
+                if (n > 0) _health.MarkSynced();
+                return;
+            }
+            var sync = sp.GetRequiredService<RepoSyncService>();
+            var repos = req.Repo is null ? await sync.AllReposAsync(ct) : new[] { req.Repo };
+            foreach (var r in repos)
+            {
+                _health.Busy("worker", $"מסנכרן {RepoSyncService.KeyOf(r)} ({req.Trigger})");
+                try { var changed = await sync.SyncRepoAsync(r, req.Trigger, req.Force, ct); _health.Ok("worker", $"נבדק אחרון: {RepoSyncService.KeyOf(r)}"); if (changed) _health.MarkSynced(); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _health.Fail("worker", $"{RepoSyncService.KeyOf(r)}: {ex.Message}");
+                    _log.LogError(ex, "Sync failed for {Repo}", RepoSyncService.KeyOf(r));
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _health.Fail("worker", ex.Message);
+            _log.LogError(ex, "Sync request {Trigger} failed", req.Trigger);
+        }
+    }
+
+    /// <summary>משימות התפעול: התראות שערים ותקלות, ותמונת מגמה יומית.</summary>
+    public async Task RunOpsAsync(CancellationToken ct)
+    {
+        try { using var s = _sp.CreateScope(); await s.ServiceProvider.GetRequiredService<OpsJobs>().RunAsync(ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogError(ex, "Ops jobs failed"); }
+    }
+
+    /// <summary>איזה סנכרון לבקש בסבב תזמון: לילי מלא, polling זול, או כלום.</summary>
+    public SyncRequest? TickRequest(bool nightly, bool polling) =>
+        nightly ? new SyncRequest("nightly", null, Force: true)
+        : polling || _src.IsFolder ? new SyncRequest("polling", null)
+        : null;
+}
+
+/// <summary>מעבד את התור, וגם מריץ Polling וסנכרון לילי לפי ההגדרות. רץ רק מחוץ ל-Lambda (IIS / Kestrel).</summary>
 public sealed class SyncWorker : BackgroundService
 {
     private readonly SyncQueue _q;
-    private readonly IServiceProvider _sp;
+    private readonly SyncProcessor _p;
     private readonly TriggerOptions _t;
-    private readonly ILogger<SyncWorker> _log;
-    private readonly HealthMonitor _health;
-
     private readonly SourceOptions _src;
 
-    public SyncWorker(SyncQueue q, IServiceProvider sp, TriggerOptions t, ILogger<SyncWorker> log, HealthMonitor health, SourceOptions src)
-    { _q = q; _sp = sp; _t = t; _log = log; _health = health; _src = src; }
-
-    private bool FolderMode => _src.Mode.Equals("Folder", StringComparison.OrdinalIgnoreCase);
+    public SyncWorker(SyncQueue q, SyncProcessor p, TriggerOptions t, SourceOptions src)
+    { _q = q; _p = p; _t = t; _src = src; }
 
     protected override Task ExecuteAsync(CancellationToken ct) => Task.WhenAll(ProcessAsync(ct), ScheduleAsync(ct));
 
     private async Task ProcessAsync(CancellationToken ct)
     {
-        await foreach (var req in _q.Reader.ReadAllAsync(ct))
-        {
-            using var scope = _sp.CreateScope();
-            if (FolderMode)
-            {
-                _health.Busy("worker", $"סורק תיקייה מקומית ({req.Trigger})");
-                try { var n = await scope.ServiceProvider.GetRequiredService<FolderSyncService>().SyncAllAsync(req.Trigger, req.Force, ct); _health.Ok("worker", $"נבדק: {n} ריפו השתנו"); if (n > 0) _q.MarkSynced(); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { _health.Fail("worker", ex.Message); _log.LogError(ex, "Folder sync failed"); }
-                continue;
-            }
-            var sync = scope.ServiceProvider.GetRequiredService<RepoSyncService>();
-            try
-            {
-                var repos = req.Repo is null ? await sync.AllReposAsync(ct) : new[] { req.Repo };
-                foreach (var r in repos)
-                {
-                    _health.Busy("worker", $"מסנכרן {RepoSyncService.KeyOf(r)} ({req.Trigger})");
-                    try { var changed = await sync.SyncRepoAsync(r, req.Trigger, req.Force, ct); _health.Ok("worker", $"נבדק אחרון: {RepoSyncService.KeyOf(r)}"); if (changed) _q.MarkSynced(); }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        _health.Fail("worker", $"{RepoSyncService.KeyOf(r)}: {ex.Message}");
-                        _log.LogError(ex, "Sync failed for {Repo}", RepoSyncService.KeyOf(r));
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogError(ex, "Sync request {Trigger} failed", req.Trigger); }
-        }
+        await foreach (var req in _q.Reader.ReadAllAsync(ct)) await _p.ProcessAsync(req, ct);
     }
 
     private async Task ScheduleAsync(CancellationToken ct)
@@ -170,19 +215,13 @@ public sealed class SyncWorker : BackgroundService
         while (!ct.IsCancellationRequested)
         {
             await Task.Delay(TimeSpan.FromMinutes(Math.Max(1, _t.PollMinutes)), ct);
-            try { using var s = _sp.CreateScope(); await s.ServiceProvider.GetRequiredService<OpsJobs>().RunAsync(ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogError(ex, "Ops jobs failed"); }
             var today = DateOnly.FromDateTime(DateTime.Now);
-            if (today != lastNightly && DateTime.Now.Hour >= _t.NightlyResyncHour)
-            {
-                lastNightly = today;
-                await _q.EnqueueAsync(new SyncRequest("nightly", null, Force: true));
-            }
-            else if (_t.Polling || FolderMode)
-            {
-                // Polling זול: לכל ריפו נבדק רק ה-commit בראש הענף; ריפו שלא השתנה נעצר מיד
-                await _q.EnqueueAsync(new SyncRequest("polling", null));
-            }
+            var nightly = today != lastNightly && DateTime.Now.Hour >= _t.NightlyResyncHour;
+            if (nightly) lastNightly = today;
+            await _p.RunOpsAsync(ct);
+            // Polling זול: לכל ריפו נבדק רק ה-commit בראש הענף; ריפו שלא השתנה נעצר מיד.
+            // דרך התור, כדי שסנכרון אחד ירוץ בכל פעם
+            if (_p.TickRequest(nightly, _t.Polling) is { } r) await _q.EnqueueAsync(r);
         }
     }
 }
